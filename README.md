@@ -2,15 +2,20 @@
 
 | Part | Tech |
 |------|------|
-| Frontend | React (Vite), Tailwind CSS, Framer Motion, Axios |
+| Mobile app | React Native + Expo SDK 58, Expo Router, react-native-maps, expo-location, expo-secure-store, Axios |
+| Web frontend | React (Vite), Tailwind CSS, Framer Motion, Axios |
 | Backend | Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA, JWT, BCrypt, JavaMail |
 | Database | PostgreSQL |
 
 ```
 FypRepo/
-├── backend/    Spring Boot REST API  (http://localhost:8080/api)
-└── frontend/   React app             (http://localhost:5173)
+├── backend/    Spring Boot REST API  (http://localhost:8080/api)  — web aur mobile dono isi ko use karte hain
+├── mobile/     React Native (Expo) mobile app — phone pe Expo Go se chalti hai (mobile/README.md dekho)
+└── frontend/   React web app         (http://localhost:5173)
 ```
+
+> **Mobile app:** panel ke kehne pe driver app ab React Native (Expo) mein bhi hai — Module 1, 2, 3 sab.
+> Chalane ka tareeqa: [`mobile/README.md`](mobile/README.md).
 
 ---
 

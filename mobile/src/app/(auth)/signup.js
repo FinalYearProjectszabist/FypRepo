@@ -1,0 +1,93 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import AuthShell from '../../components/AuthShell';
+import { Alert, Button, Field, LinkText, PasswordField } from '../../components/ui';
+import { parseError } from '../../lib/api';
+import { authApi } from '../../lib/endpoints';
+import { colors } from '../../lib/theme';
+import useForm from '../../lib/useForm';
+import { rules } from '../../lib/validation';
+
+const ROLES = [
+  { value: 'DRIVER', title: 'EV Driver', desc: 'Find and book chargers', icon: 'car-sport' },
+  { value: 'STATION_OWNER', title: 'Station Owner', desc: 'List my chargers', icon: 'business' },
+];
+
+const schema = {
+  role: rules.role,
+  fullName: rules.fullName,
+  email: rules.email,
+  phone: rules.phone,
+  password: rules.password,
+  confirmPassword: rules.confirm('password'),
+  terms: (v) => (v ? null : 'You must accept the terms'),
+};
+
+export default function Signup() {
+  const form = useForm(
+    { role: 'DRIVER', fullName: '', email: '', phone: '', password: '', confirmPassword: '', terms: false }, schema,
+  );
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const { values } = form;
+
+  const submit = async () => {
+    setError('');
+    if (!form.validateAll()) return;
+    setBusy(true);
+    try {
+      await authApi.signup({
+        fullName: values.fullName.trim(), email: values.email.trim(), phone: values.phone.trim(),
+        password: values.password, role: values.role,
+      });
+      router.replace({ pathname: '/verify-email', params: { email: values.email.trim() } });
+    } catch (err) {
+      const { message, fieldErrors } = parseError(err);
+      form.setErrors(fieldErrors);
+      setError(message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthShell
+      title="Create your account"
+      subtitle="Join Pakistan's connected EV charging network."
+      footer={<Text style={{ color: colors.muted }}>Already have an account? <LinkText onPress={() => router.back()}>Sign in</LinkText></Text>}
+    >
+      <Alert>{error}</Alert>
+      <Text style={{ color: colors.textSoft, fontWeight: '600', marginBottom: 8 }}>I am a…</Text>
+      <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
+        {ROLES.map((r) => {
+          const active = values.role === r.value;
+          return (
+            <Pressable key={r.value} onPress={() => form.set('role')(r.value)}
+              style={{
+                flex: 1, padding: 12, borderRadius: 14, borderWidth: 1,
+                borderColor: active ? colors.brand : colors.border,
+                backgroundColor: active ? colors.brandSoft : 'rgba(255,255,255,0.03)',
+              }}>
+              <Ionicons name={r.icon} size={20} color={active ? colors.brandLight : colors.muted} />
+              <Text style={{ color: colors.text, fontWeight: '700', marginTop: 6 }}>{r.title}</Text>
+              <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{r.desc}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Field label="Full name" autoComplete="name" {...form.field('fullName')} />
+      <Field label="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" {...form.field('email')} />
+      <Field label="Mobile number" keyboardType="phone-pad" placeholder="03XXXXXXXXX" {...form.field('phone')} />
+      <PasswordField label="Password" showStrength {...form.field('password')} />
+      <PasswordField label="Confirm password" {...form.field('confirmPassword')} />
+      <Pressable onPress={() => form.set('terms')(!values.terms)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginBottom: 4 }}>
+        <Ionicons name={values.terms ? 'checkbox' : 'square-outline'} size={22} color={values.terms ? colors.brand : colors.muted} />
+        <Text style={{ color: colors.textSoft, flex: 1 }}>I agree to the Terms of Service and Privacy Policy</Text>
+      </Pressable>
+      {form.errors.terms ? <Text style={{ color: colors.redLight, fontSize: 12, marginBottom: 8 }}>{form.errors.terms}</Text> : null}
+      <Button title="Create account" onPress={submit} loading={busy} style={{ marginTop: 14 }} />
+    </AuthShell>
+  );
+}
