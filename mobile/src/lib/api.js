@@ -5,17 +5,25 @@ import * as SecureStore from 'expo-secure-store';
 
 const TOKEN_KEY = 'ev_token';
 
+/** "192.168.1.5", "10.0.0.4", "localhost" … — addresses the phone can reach on the local Wi-Fi. */
+const isLocalHost = (h) => /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+
 /**
  * Backend URL. In development the phone reaches the backend on the same laptop that runs
- * `npx expo start`, so we reuse that laptop's IP from Expo's dev server address.
- * Set EXPO_PUBLIC_API_URL in mobile/.env to override.
+ * `npx expo start`, so we reuse that laptop's Wi-Fi IP from Expo's dev server address.
+ * With `--tunnel` that address is a public expo.app host that only forwards the app code, not the
+ * backend — then EXPO_PUBLIC_API_URL in mobile/.env must give the laptop's IP.
  */
 function resolveBaseUrl() {
   if (process.env.EXPO_PUBLIC_API_URL) return process.env.EXPO_PUBLIC_API_URL;
-  if (Platform.OS === 'web' && typeof window !== 'undefined') return `http://${window.location.hostname}:8080/api`;
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const h = window.location.hostname;
+    return `http://${isLocalHost(h) ? h : 'localhost'}:8080/api`;
+  }
   const hostUri = Constants.expoConfig?.hostUri; // e.g. "192.168.1.5:8081"
   const host = hostUri ? hostUri.split(':')[0] : null;
-  if (host) return `http://${host}:8080/api`;
+  if (host && isLocalHost(host)) return `http://${host}:8080/api`;
+  if (host) return null; // tunnel: we cannot guess the laptop's IP
   return 'http://10.0.2.2:8080/api'; // Android emulator → host machine
 }
 
@@ -57,7 +65,7 @@ export function setUnauthorizedHandler(fn) {
 }
 
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_URL || 'http://set-EXPO_PUBLIC_API_URL.invalid/api',
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 });
@@ -88,10 +96,18 @@ export function parseError(error) {
       fieldErrors: data.fieldErrors || {},
     };
   }
+  if (!error?.response && !API_URL) {
+    return {
+      message: 'Expo is running with --tunnel, so the app cannot find the backend by itself. '
+        + 'Put EXPO_PUBLIC_API_URL=http://<laptop Wi-Fi IP>:8080/api in mobile/.env and restart with `npx expo start --clear`.',
+      code: null,
+      fieldErrors: {},
+    };
+  }
   return {
     message: error?.response
       ? 'Something went wrong'
-      : `Cannot reach the server at ${API_URL}. Is the backend running and is the phone on the same Wi-Fi?`,
+      : `Cannot reach the server at ${API_URL}. Is the backend running, is the phone on the same Wi-Fi, and does Windows Firewall allow port 8080?`,
     code: null,
     fieldErrors: {},
   };

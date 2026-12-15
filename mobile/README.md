@@ -61,7 +61,8 @@ EXPO_PUBLIC_API_URL=http://192.168.1.5:8080/api
 | Masla | Hal |
 |---|---|
 | "Cannot reach the server at http://…:8080/api" | Backend chal raha hai? Phone aur laptop same Wi-Fi pe? Windows Firewall mein Java allow hai? |
-| QR scan ke baad "Something went wrong" / connect nahi hota | `npx expo start --tunnel` try karo (network alag ho tab) |
+| QR scan ke baad connect nahi hota | `npx expo start --tunnel` try karo — **lekin tunnel sirf app ka code laata hai, backend nahi**: `mobile/.env` mein `EXPO_PUBLIC_API_URL=http://<laptop-IP>:8080/api` daalna zaroori hai (IP: `ipconfig` → Wi-Fi → IPv4), phir `npx expo start --tunnel --clear` |
+| Phone ke browser mein `http://<laptop-IP>:8080/api/auth/me` nahi khulta | Windows Firewall port 8080 block kar raha hai, ya Wi-Fi "Public" network hai → Settings → Wi-Fi → **Private**; ya admin PowerShell: `New-NetFirewallRule -DisplayName "EV backend" -Direction Inbound -LocalPort 8080 -Protocol TCP -Action Allow` |
 | "Project is incompatible with this version of Expo Go" | Phone pe Expo Go update karo |
 | Map khaali | Location permission allow karo; internet chal raha ho |
 
