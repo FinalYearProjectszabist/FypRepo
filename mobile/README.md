@@ -6,7 +6,7 @@ Driver ki mobile app. **Backend wahi hai** (`../backend`, Spring Boot + PostgreS
 |---|---|
 | Framework | React Native 0.88 + **Expo SDK 58** (JavaScript) |
 | Navigation | Expo Router (`src/app/` — har file ek screen) |
-| Map | react-native-maps (Android: Google Maps, iOS: Apple Maps) |
+| Map | Leaflet + OpenStreetMap in react-native-webview (free, no API key — same map as the web app) |
 | Location | expo-location (phone ka GPS) |
 | Token storage | expo-secure-store (phone ka encrypted storage) |
 | Google Sign-In | @react-native-google-signin/google-signin (APK build mein) |
@@ -64,7 +64,8 @@ EXPO_PUBLIC_API_URL=http://192.168.1.5:8080/api
 | QR scan ke baad connect nahi hota | `npx expo start --tunnel` try karo — **lekin tunnel sirf app ka code laata hai, backend nahi**: `mobile/.env` mein `EXPO_PUBLIC_API_URL=http://<laptop-IP>:8080/api` daalna zaroori hai (IP: `ipconfig` → Wi-Fi → IPv4), phir `npx expo start --tunnel --clear` |
 | Phone ke browser mein `http://<laptop-IP>:8080/api/auth/me` nahi khulta | Windows Firewall port 8080 block kar raha hai, ya Wi-Fi "Public" network hai → Settings → Wi-Fi → **Private**; ya admin PowerShell: `New-NetFirewallRule -DisplayName "EV backend" -Direction Inbound -LocalPort 8080 -Protocol TCP -Action Allow` |
 | "Project is incompatible with this version of Expo Go" | Phone pe Expo Go update karo |
-| Map khaali | Location permission allow karo; internet chal raha ho |
+| Map khaali | Internet chal raha ho (map tiles OpenStreetMap se aate hain) |
+| APK mein map pe "Map is not available in this app build" | Map nayi native library (WebView) use karta hai — APK dobara banao: `eas build --profile development --platform android` |
 
 ### Browser mein jaldi dekhna (sirf testing)
 ```powershell

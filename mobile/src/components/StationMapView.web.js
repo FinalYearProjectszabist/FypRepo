@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 import { colors } from '../lib/theme';
 
-/** react-native-maps is native-only; in a browser preview show a note instead of the map. */
+/** The WebView map is native-only; in a browser preview show a note instead of the map. */
 export default function StationMapView({ stations }) {
   return (
     <View style={{ flex: 1, margin: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
