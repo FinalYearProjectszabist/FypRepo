@@ -188,7 +188,7 @@ export default function Stations() {
       {data?.vehicle ? (
         <Pressable onPress={() => setShowFilters(true)} style={{
           flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 12, marginBottom: 12,
-          backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: '#d6d4ee',
+          backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: '#bfe3cf',
         }}>
           <Ionicons name="car-sport" size={18} color={colors.accent} />
           <Text style={{ color: colors.brandLight, flex: 1, fontSize: 13 }}>

@@ -23,15 +23,15 @@ const HTML = `<!doctype html><html><head>
   .pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center;
          box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(0,0,0,.3); background: var(--c); }
   .pin span { transform: rotate(45deg); color: #fff; font: 800 12px sans-serif; }
-  .me { width: 18px; height: 18px; border-radius: 50%; background: #2e2a72; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(46,42,114,.2); }
-  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #fff; color: #3f4060; border: 1px solid #e6e8f0; }
+  .me { width: 18px; height: 18px; border-radius: 50%; background: #078a55; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(7,138,85,.2); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #fff; color: #3b4a42; border: 1px solid #e3e9e5; }
   .leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.35; }
-  .leaflet-container a.leaflet-popup-close-button { color: #6b6f86; }
+  .leaflet-container a.leaflet-popup-close-button { color: #65736b; }
   .leaflet-control-attribution { font-size: 9px; }
-  .t { font-weight: 700; color: #1c1b3f; margin: 2px 0; } .m { color: #6b6f86; font-size: 12px; }
+  .t { font-weight: 700; color: #17261f; margin: 2px 0; } .m { color: #65736b; font-size: 12px; }
   .s { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
   button { margin-top: 8px; width: 100%; border: 0; border-radius: 8px; padding: 8px; font-weight: 700;
-           background: #2e2a72; color: #fff; }
+           background: #078a55; color: #fff; }
 </style></head><body><div id="map"></div><script>
   var map = L.map('map', { zoomControl: false, attributionControl: true }).setView([30.3753, 69.3451], 5);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -45,7 +45,7 @@ const HTML = `<!doctype html><html><head>
     if (d.center) {
       pts.push(d.center);
       L.marker(d.center, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18] }), interactive: false }).addTo(layer);
-      if (d.radiusKm) L.circle(d.center, { radius: d.radiusKm * 1000, color: '#2e2a72', weight: 1, fillOpacity: 0.04, dashArray: '4 6' }).addTo(layer);
+      if (d.radiusKm) L.circle(d.center, { radius: d.radiusKm * 1000, color: '#078a55', weight: 1, fillOpacity: 0.04, dashArray: '4 6' }).addTo(layer);
     }
     d.stations.forEach(function (s) {
       pts.push([s.lat, s.lng]);

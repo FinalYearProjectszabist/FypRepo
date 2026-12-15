@@ -36,7 +36,7 @@ export function Screen({ children, scroll = true, refreshing, onRefresh, edges =
   );
 }
 
-/** App logo: navy bolt badge + "EV Charge" in navy and "Network" in red. */
+/** App logo: green bolt badge + "EV Charge" in green and "Network" in red. */
 export function Logo({ size = 'md', stacked }) {
   const big = size === 'lg';
   const box = (
@@ -113,7 +113,7 @@ const variantStyle = {
   ghost: { backgroundColor: 'transparent' },
 };
 
-/** Underlined input (M-Tag style): label on top, a single line that turns navy on focus. */
+/** Underlined input (M-Tag style): label on top, a single line that turns green on focus. */
 export function Field({ label, error, hint, style, right, onFocus, onBlur, ...props }) {
   const [focused, setFocused] = useState(false);
   return (
@@ -171,7 +171,7 @@ export function PasswordField({ showStrength, value, ...props }) {
 const ALERT = {
   error: { bg: colors.redSoft, border: '#f5c2bf', color: colors.redLight, icon: 'alert-circle' },
   success: { bg: colors.successSoft, border: '#bfe5cb', color: colors.successText, icon: 'checkmark-circle' },
-  info: { bg: colors.skySoft, border: '#b9e2f7', color: '#075985', icon: 'information-circle' },
+  info: { bg: colors.skySoft, border: '#bfe3cf', color: '#065f3e', icon: 'information-circle' },
 };
 
 export function Alert({ type = 'error', children }) {

@@ -63,15 +63,15 @@ export default function Home() {
       </View>
 
       {/* Banner */}
-      <LinearGradient colors={['#2e2a72', '#1c1950']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      <LinearGradient colors={['#0a9b60', '#055c38']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
         style={{ borderRadius: 16, padding: 18, overflow: 'hidden', marginBottom: 8 }}>
         <View style={{ position: 'absolute', right: -30, top: -30, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(225,37,27,0.25)' }} />
         <View style={{ position: 'absolute', right: 18, top: 22 }}>
           <Ionicons name="flash" size={64} color="rgba(255,255,255,0.18)" />
         </View>
-        <Text style={{ color: '#c7c5ec', fontWeight: '600' }}>Assalam-o-Alaikum, {user.fullName.split(' ')[0]}</Text>
+        <Text style={{ color: '#c9f0dc', fontWeight: '600' }}>Assalam-o-Alaikum, {user.fullName.split(' ')[0]}</Text>
         <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 4 }}>Charge smarter.{'\n'}Drive further.</Text>
-        <Text style={{ color: '#c7c5ec', marginTop: 6, fontSize: 13 }}>
+        <Text style={{ color: '#c9f0dc', marginTop: 6, fontSize: 13 }}>
           {isDriver ? 'Compatible chargers, upfront cost, slot booking.' : 'List your chargers and manage bookings.'}
         </Text>
       </LinearGradient>
