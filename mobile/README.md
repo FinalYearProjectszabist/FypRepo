@@ -9,6 +9,7 @@ Driver ki mobile app. **Backend wahi hai** (`../backend`, Spring Boot + PostgreS
 | Map | react-native-maps (Android: Google Maps, iOS: Apple Maps) |
 | Location | expo-location (phone ka GPS) |
 | Token storage | expo-secure-store (phone ka encrypted storage) |
+| Google Sign-In | @react-native-google-signin/google-signin (APK build mein) |
 | HTTP | Axios |
 
 ## Modules jo app mein hain
@@ -16,7 +17,7 @@ Driver ki mobile app. **Backend wahi hai** (`../backend`, Spring Boot + PostgreS
 - **Module 2 — Station Discovery:** Near me (GPS) / city + radius, category, text search, filters (connector, speed, price, availability, status, open now, rating, facilities), sort, **List view + Map view**, station details, Google Maps directions
 - **Module 3 — Compatibility Engine:** "Charging for" vehicle, hide incompatible stations, compatibility badge + "Your car: X kW", har charger ka fit / not fit, **Check & book** (pre-booking warning: OK / WARNING / BLOCKED + recommended charger)
 
-Google sign-in aur 3D background sirf web version mein hain.
+Google Sign-In mobile mein bhi hai, lekin **Expo Go mein nahi chalta** — uske liye app ka APK build chahiye (neeche "Google Sign-In" dekho). 3D background sirf web mein hai.
 
 ---
 
@@ -71,6 +72,56 @@ npx expo start --web
 Map browser mein nahi chalta (wo sirf phone ki native library hai), baqi sab screens chalti hain.
 Is ke liye backend ko `FRONTEND_URL=http://localhost:8081` ke saath chalana padega (CORS).
 
+## Google Sign-In (APK build)
+
+Google ka native sign-in SDK **Expo Go ke andar nahi hota**. Expo Go mein "Sign in with Google" dabane pe app bata deti hai
+ke ye APK mein chalega. Isliye ek baar app ka apna **development build (APK)** banana hai — free, Android Studio ki zaroorat nahi.
+
+App wahi **Web client ID** use karti hai jo web app aur backend (`GOOGLE_CLIENT_ID`) use karte hain
+(`app.json` → `extra.googleWebClientId`). Is liye **backend mein kuch nahi badalna**.
+
+**1. Expo account + EAS CLI** (ek dafa)
+```powershell
+npm install -g eas-cli
+eas login            # expo.dev pe free account
+cd D:\FypRepo\mobile
+eas init             # project ko account se jodta hai (app.json mein projectId aa jayega)
+```
+
+**2. Android APK build** (Expo ke cloud pe banta hai, ~10–15 min)
+```powershell
+eas build --profile development --platform android
+```
+Pehli dafa "Generate a new Android Keystore?" → **Yes**. Aakhir mein APK ka link + QR aayega → phone pe download karke install karo.
+
+**3. SHA-1 nikalo**
+```powershell
+eas credentials -p android
+```
+→ `development` profile chuno → **SHA1 Fingerprint** copy karo.
+
+**4. Google Cloud Console mein Android client banao** (usi project mein jahan Web client hai)
+APIs & Services → Credentials → **Create credentials → OAuth client ID** → Application type: **Android**
+- Package name: `com.szabist.evcharge`
+- SHA-1: step 3 wala
+→ Create. (Is ka client ID kahin likhna nahi — Google package + SHA-1 se pehchaan leta hai.)
+OAuth consent screen "Testing" mein ho to apna Gmail **Test users** mein add karo.
+
+**5. Chalao**
+```powershell
+npx expo start --dev-client
+```
+Phone pe installed **EV Charge Network** app kholo → QR scan / laptop chunno → Login pe **Sign in with Google**.
+
+| Error | Hal |
+|---|---|
+| "not set up for this app build (… SHA-1)" / `DEVELOPER_ERROR` | Android client ka package name ya SHA-1 galat hai, ya alag Google project mein bana hai |
+| "Google token was not issued for this application" | Backend ka `GOOGLE_CLIENT_ID` aur `app.json` ka `googleWebClientId` same Web client ID hon |
+| Button dabane pe "does not work inside Expo Go" | Expo Go ki jagah installed APK use karo |
+
+Code mein naya kuch add kiya ho (JS) to APK dobara banane ki zaroorat nahi — `npx expo start --dev-client` naya code khud le aata hai.
+Sirf nayi **native** library add ho to `eas build` dobara chalana padta hai.
+
 ## Folder structure
 ```
 mobile/
@@ -85,5 +136,5 @@ mobile/
     │       └── security.js       two-step verification
     ├── components/          ui.js (buttons, inputs, cards…), StationCard, FiltersSheet, StationMapView
     ├── context/AuthContext.js
-    └── lib/                 api.js (axios + token), endpoints.js, validation.js, stations.js, theme.js
+    └── lib/                 api.js (axios + token), endpoints.js, validation.js, stations.js, theme.js, google.js
 ```

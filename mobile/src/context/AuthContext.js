@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { loadToken, saveToken, setUnauthorizedHandler } from '../lib/api';
 import { authApi } from '../lib/endpoints';
+import { googleSignOut } from '../lib/google';
 
 const AuthContext = createContext(null);
 
@@ -11,6 +12,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     await saveToken(null);
     setUser(null);
+    googleSignOut();
   }, []);
 
   // Restore the session when the app starts.

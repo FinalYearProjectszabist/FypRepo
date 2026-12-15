@@ -3,10 +3,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import AuthShell from '../../components/AuthShell';
+import GoogleButton from '../../components/GoogleButton';
 import { Alert, Button, Field, LinkText, PasswordField } from '../../components/ui';
 import { parseError } from '../../lib/api';
 import { authApi } from '../../lib/endpoints';
 import { colors } from '../../lib/theme';
+import useAuthResult from '../../lib/useAuthResult';
 import useForm from '../../lib/useForm';
 import { rules } from '../../lib/validation';
 
@@ -32,6 +34,17 @@ export default function Signup() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const { values } = form;
+  const handleAuth = useAuthResult();
+
+  // New Google accounts get the role picked above (Driver / Station Owner).
+  const onGoogle = async (idToken) => {
+    setError('');
+    try {
+      await handleAuth(await authApi.google({ idToken, role: values.role }));
+    } catch (err) {
+      setError(parseError(err).message);
+    }
+  };
 
   const submit = async () => {
     setError('');
@@ -77,6 +90,7 @@ export default function Signup() {
           );
         })}
       </View>
+      <GoogleButton onIdToken={onGoogle} onError={setError} label="Sign up with Google" />
       <Field label="Full name" autoComplete="name" {...form.field('fullName')} />
       <Field label="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" {...form.field('email')} />
       <Field label="Mobile number" keyboardType="phone-pad" placeholder="03XXXXXXXXX" {...form.field('phone')} />

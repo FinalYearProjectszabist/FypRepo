@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import AuthShell from '../../components/AuthShell';
+import GoogleButton from '../../components/GoogleButton';
 import { Alert, Button, Field, LinkText, PasswordField } from '../../components/ui';
 import { parseError } from '../../lib/api';
 import { authApi } from '../../lib/endpoints';
@@ -41,6 +42,15 @@ export default function Login() {
     }
   };
 
+  const onGoogle = async (idToken) => {
+    setError('');
+    try {
+      await handleAuth(await authApi.google({ idToken }));
+    } catch (err) {
+      setError(parseError(err).message);
+    }
+  };
+
   return (
     <AuthShell
       hero
@@ -50,6 +60,7 @@ export default function Login() {
     >
       <Alert type="success">{notice}</Alert>
       <Alert>{error}</Alert>
+      <GoogleButton onIdToken={onGoogle} onError={setError} label="Sign in with Google" />
       <Field label="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" placeholder="you@example.com"
         {...form.field('email')} />
       <PasswordField label="Password" autoComplete="password" {...form.field('password')} />

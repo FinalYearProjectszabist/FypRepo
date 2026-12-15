@@ -30,9 +30,21 @@
         {
           "locationWhenInUsePermission": "Your location is used to find charging stations near you."
         }
+      ],
+      "@react-native-google-signin/google-signin",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
       ]
     ],
     "scheme": "evcharge",
-    "backgroundColor": "#050a14"
+    "backgroundColor": "#050a14",
+    "extra": {
+      "googleWebClientId": "87820751574-p9pmpbt07crfb166152nm434001o21u9.apps.googleusercontent.com"
+    }
   }
 }
