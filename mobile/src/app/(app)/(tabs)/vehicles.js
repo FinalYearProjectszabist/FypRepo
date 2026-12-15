@@ -10,9 +10,9 @@ import { CONNECTORS, CONNECTOR_LABEL } from '../../../lib/stations';
 import { colors } from '../../../lib/theme';
 
 function BatteryBar({ percent }) {
-  const c = percent < 20 ? ['#f43f5e', '#f87171'] : percent < 50 ? ['#f59e0b', '#fde047'] : ['#10b981', '#22d3ee'];
+  const c = percent < 20 ? ['#dc2626', '#f87171'] : percent < 50 ? ['#d97706', '#fbbf24'] : ['#16a34a', '#4ade80'];
   return (
-    <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+    <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.slateSoft, overflow: 'hidden' }}>
       <LinearGradient colors={c} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${percent}%`, height: '100%' }} />
     </View>
   );
@@ -59,7 +59,7 @@ export default function Vehicles() {
               <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>{v.make} {v.model}</Text>
               <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{v.year}{v.licensePlate ? ` · ${v.licensePlate}` : ''}</Text>
             </View>
-            {v.primaryVehicle ? <Badge label="Primary" color={colors.brandLight} bg={colors.brandSoft} /> : null}
+            {v.primaryVehicle ? <Badge label="Primary" color={colors.brand} bg={colors.brandSoft} /> : null}
           </View>
           <View style={{ flexDirection: 'row', marginTop: 14 }}>
             <Stat k="Main port" v={CONNECTOR_LABEL[v.connectorType]} />
@@ -68,7 +68,7 @@ export default function Vehicles() {
           </View>
 
           {/* Module 3: what this car can plug into */}
-          <View style={{ marginTop: 14, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(255,255,255,0.03)' }}>
+          <View style={{ marginTop: 14, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt }}>
             <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>COMPATIBLE CHARGERS</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
               {CONNECTORS.map((c) => {
@@ -77,10 +77,10 @@ export default function Vehicles() {
                 return (
                   <View key={c.value} style={{
                     flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8,
-                    backgroundColor: ok ? colors.brandSoft : 'transparent', borderWidth: 1, borderColor: ok ? 'rgba(16,185,129,0.3)' : colors.border,
+                    backgroundColor: ok ? colors.successSoft : 'transparent', borderWidth: 1, borderColor: ok ? '#bfe5cb' : colors.border,
                   }}>
-                    <Ionicons name={ok ? 'checkmark' : 'close'} size={12} color={ok ? colors.brandLight : colors.faint} />
-                    <Text style={{ color: ok ? colors.brandLight : colors.faint, fontSize: 12, fontWeight: '600', textDecorationLine: ok ? 'none' : 'line-through' }}>
+                    <Ionicons name={ok ? 'checkmark' : 'close'} size={12} color={ok ? colors.successText : colors.faint} />
+                    <Text style={{ color: ok ? colors.successText : colors.faint, fontSize: 12, fontWeight: '600', textDecorationLine: ok ? 'none' : 'line-through' }}>
                       {c.label}{viaCcs2 ? ' (via CCS2)' : ''}
                     </Text>
                   </View>

@@ -139,17 +139,17 @@ export default function Stations() {
           <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800' }}>Find chargers</Text>
           <Text style={{ color: colors.muted, fontSize: 13 }}>Public, business and home chargers</Text>
         </View>
-        <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 3, borderWidth: 1, borderColor: colors.border }}>
+        <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderRadius: 12, padding: 3, borderWidth: 1, borderColor: colors.border }}>
           {[['list', 'list'], ['map', 'map']].map(([v, icon]) => (
             <Pressable key={v} onPress={() => setView(v)}
               style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 9, backgroundColor: view === v ? colors.brand : 'transparent' }}>
-              <Ionicons name={icon} size={18} color={view === v ? colors.bg : colors.textSoft} />
+              <Ionicons name={icon} size={18} color={view === v ? '#fff' : colors.brand} />
             </Pressable>
           ))}
         </View>
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, marginBottom: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, marginBottom: 12 }}>
         <Ionicons name="search" size={18} color={colors.faint} />
         <TextInput value={query} onChangeText={setQuery} placeholder="Search by station, area or city…" placeholderTextColor={colors.faint}
           style={{ flex: 1, color: colors.text, paddingVertical: 11, paddingHorizontal: 10, fontSize: 15 }} returnKeyType="search" />
@@ -188,9 +188,9 @@ export default function Stations() {
       {data?.vehicle ? (
         <Pressable onPress={() => setShowFilters(true)} style={{
           flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 12, marginBottom: 12,
-          backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)',
+          backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: '#d6d4ee',
         }}>
-          <Ionicons name="car-sport" size={18} color={colors.brandLight} />
+          <Ionicons name="car-sport" size={18} color={colors.accent} />
           <Text style={{ color: colors.brandLight, flex: 1, fontSize: 13 }}>
             {filters.hideIncompatible ? 'Showing chargers that fit ' : 'Checking compatibility for '}
             <Text style={{ fontWeight: '800' }}>{data.vehicle.name}</Text>

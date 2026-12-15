@@ -6,11 +6,11 @@ import {
   TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, gradient, radius } from '../lib/theme';
+import { colors, gradient, radius, shadow } from '../lib/theme';
 import { passwordStrength } from '../lib/validation';
 
-/** Dark gradient background with glow, safe-area padding and a keyboard-aware scroll view. */
-export function Screen({ children, scroll = true, refreshing, onRefresh, edges = ['top'], contentStyle }) {
+/** Light grey page with safe-area padding and a keyboard-aware scroll view. */
+export function Screen({ children, scroll = true, refreshing, onRefresh, edges = ['top'], contentStyle, white }) {
   const body = scroll ? (
     <ScrollView
       contentContainerStyle={[styles.screenContent, contentStyle]}
@@ -26,10 +26,7 @@ export function Screen({ children, scroll = true, refreshing, onRefresh, edges =
     <View style={[{ flex: 1 }, contentStyle]}>{children}</View>
   );
   return (
-    <View style={styles.screen}>
-      <LinearGradient colors={['#0b2a26', colors.bg, '#04121c']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
-      <View style={[styles.glow, { top: -120, left: -80, backgroundColor: 'rgba(16,185,129,0.07)' }]} />
-      <View style={[styles.glow, { top: 220, right: -140, backgroundColor: 'rgba(34,211,238,0.05)' }]} />
+    <View style={[styles.screen, white && { backgroundColor: '#fff' }]}>
       <SafeAreaView style={{ flex: 1 }} edges={edges}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {body}
@@ -39,18 +36,22 @@ export function Screen({ children, scroll = true, refreshing, onRefresh, edges =
   );
 }
 
-export function Logo({ size = 'md' }) {
+/** App logo: navy bolt badge + "EV Charge" in navy and "Network" in red. */
+export function Logo({ size = 'md', stacked }) {
   const big = size === 'lg';
-  return (
-    <View style={styles.row}>
-      <LinearGradient colors={gradient} style={[styles.logoBox, big && { width: 48, height: 48, borderRadius: 14 }]}>
-        <Ionicons name="flash" size={big ? 26 : 18} color={colors.bg} />
-      </LinearGradient>
-      <Text style={[styles.logoText, big && { fontSize: 22 }]}>
-        EV Charge <Text style={{ color: colors.brandLight }}>Network</Text>
-      </Text>
+  const box = (
+    <View style={[styles.logoBox, big && { width: 52, height: 52, borderRadius: 16 }, stacked && { marginRight: 0, marginBottom: 8 }]}>
+      <Ionicons name="flash" size={big ? 28 : 18} color="#fff" />
+      <View style={[styles.logoDot, big && { width: 10, height: 10, borderRadius: 5, top: 6, right: 6 }]} />
     </View>
   );
+  const text = (
+    <Text style={[styles.logoText, big && { fontSize: 22 }]}>
+      EV Charge <Text style={{ color: colors.accent }}>Network</Text>
+    </Text>
+  );
+  if (stacked) return <View style={{ alignItems: 'center' }}>{box}{text}</View>;
+  return <View style={styles.row}>{box}{text}</View>;
 }
 
 export function Card({ children, style, onPress }) {
@@ -82,21 +83,20 @@ export function SectionLabel({ children, right }) {
 
 export function Button({ title, onPress, variant = 'primary', loading, disabled, icon, style, small }) {
   const isDisabled = disabled || loading;
+  const fg = variant === 'primary' ? colors.onBrand : variantText[variant];
   const content = (
     <View style={[styles.row, { justifyContent: 'center', gap: 8 }]}>
-      {loading ? <ActivityIndicator size="small" color={variant === 'primary' ? colors.bg : colors.text} /> : null}
-      {!loading && icon ? <Ionicons name={icon} size={16} color={variant === 'primary' ? colors.bg : variantText[variant]} /> : null}
-      <Text style={[styles.btnText, { color: variant === 'primary' ? colors.bg : variantText[variant] }, small && { fontSize: 13 }]}>
-        {title}
-      </Text>
+      {loading ? <ActivityIndicator size="small" color={fg} /> : null}
+      {!loading && icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
+      <Text style={[styles.btnText, { color: fg }, small && { fontSize: 13 }]}>{title}</Text>
     </View>
   );
   return (
     <Pressable onPress={onPress} disabled={isDisabled}
-      style={({ pressed }) => [{ opacity: isDisabled ? 0.55 : pressed ? 0.85 : 1 }, style]}>
+      style={({ pressed }) => [{ opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1 }, style]}>
       {variant === 'primary' ? (
         <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-          style={[styles.btn, small && styles.btnSmall, styles.btnGlow]}>
+          style={[styles.btn, small && styles.btnSmall]}>
           {content}
         </LinearGradient>
       ) : (
@@ -106,18 +106,19 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
   );
 }
 
-const variantText = { secondary: colors.text, danger: '#fff', ghost: colors.brandLight };
+const variantText = { secondary: colors.brand, danger: '#fff', ghost: colors.brand };
 const variantStyle = {
-  secondary: { backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: colors.border },
-  danger: { backgroundColor: '#dc2626' },
+  secondary: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.borderStrong },
+  danger: { backgroundColor: colors.accent },
   ghost: { backgroundColor: 'transparent' },
 };
 
+/** Underlined input (M-Tag style): label on top, a single line that turns navy on focus. */
 export function Field({ label, error, hint, style, right, onFocus, onBlur, ...props }) {
   const [focused, setFocused] = useState(false);
   return (
-    <View style={[{ marginBottom: 14 }, style]}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+    <View style={[{ marginBottom: 16 }, style]}>
+      {label ? <Text style={[styles.label, focused && { color: colors.brand }]}>{label}</Text> : null}
       <View style={[styles.inputWrap, focused && styles.inputFocused, error && styles.inputError]}>
         <TextInput
           placeholderTextColor={colors.faint}
@@ -134,7 +135,7 @@ export function Field({ label, error, hint, style, right, onFocus, onBlur, ...pr
 }
 
 const STRENGTH = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'];
-const STRENGTH_COLOR = [colors.red, colors.red, colors.amber, '#84cc16', colors.brand];
+const STRENGTH_COLOR = [colors.red, colors.red, colors.amber, '#65a30d', colors.success];
 
 export function PasswordField({ showStrength, value, ...props }) {
   const [visible, setVisible] = useState(false);
@@ -148,16 +149,16 @@ export function PasswordField({ showStrength, value, ...props }) {
         autoCapitalize="none"
         autoCorrect={false}
         right={(
-          <Pressable onPress={() => setVisible((v) => !v)} hitSlop={10} style={{ paddingHorizontal: 12 }}>
-            <Ionicons name={visible ? 'eye-off' : 'eye'} size={18} color={colors.muted} />
+          <Pressable onPress={() => setVisible((v) => !v)} hitSlop={10} style={{ paddingLeft: 10 }}>
+            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={19} color={colors.muted} />
           </Pressable>
         )}
       />
       {showStrength && value ? (
-        <View style={{ marginTop: -8, marginBottom: 14 }}>
+        <View style={{ marginTop: -10, marginBottom: 16 }}>
           <View style={[styles.row, { gap: 4 }]}>
             {[0, 1, 2, 3].map((i) => (
-              <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < score ? STRENGTH_COLOR[score] : 'rgba(255,255,255,0.1)' }} />
+              <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < score ? STRENGTH_COLOR[score] : colors.border }} />
             ))}
           </View>
           <Text style={styles.hint}>Strength: {STRENGTH[score]}</Text>
@@ -168,9 +169,9 @@ export function PasswordField({ showStrength, value, ...props }) {
 }
 
 const ALERT = {
-  error: { bg: colors.redSoft, border: 'rgba(239,68,68,0.3)', color: colors.redLight, icon: 'alert-circle' },
-  success: { bg: colors.brandSoft, border: 'rgba(16,185,129,0.3)', color: colors.brandLight, icon: 'checkmark-circle' },
-  info: { bg: colors.skySoft, border: 'rgba(56,189,248,0.3)', color: '#bae6fd', icon: 'information-circle' },
+  error: { bg: colors.redSoft, border: '#f5c2bf', color: colors.redLight, icon: 'alert-circle' },
+  success: { bg: colors.successSoft, border: '#bfe5cb', color: colors.successText, icon: 'checkmark-circle' },
+  info: { bg: colors.skySoft, border: '#b9e2f7', color: '#075985', icon: 'information-circle' },
 };
 
 export function Alert({ type = 'error', children }) {
@@ -184,7 +185,7 @@ export function Alert({ type = 'error', children }) {
   );
 }
 
-export function Badge({ label, color = colors.textSoft, bg = 'rgba(255,255,255,0.06)', icon }) {
+export function Badge({ label, color = colors.textSoft, bg = colors.slateSoft, icon }) {
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
       {icon ? <Ionicons name={icon} size={12} color={color} /> : <View style={[styles.dot, { backgroundColor: color }]} />}
@@ -195,10 +196,9 @@ export function Badge({ label, color = colors.textSoft, bg = 'rgba(255,255,255,0
 
 export function Chip({ label, active, onPress, icon }) {
   return (
-    <Pressable onPress={onPress}
-      style={[styles.chip, active && { borderColor: 'rgba(16,185,129,0.6)', backgroundColor: colors.brandSoft }]}>
-      {icon ? <Ionicons name={icon} size={14} color={active ? colors.brandLight : colors.textSoft} /> : null}
-      <Text style={[styles.chipText, active && { color: colors.brandLight }]}>{label}</Text>
+    <Pressable onPress={onPress} style={[styles.chip, active && { borderColor: colors.brand, backgroundColor: colors.brand }]}>
+      {icon ? <Ionicons name={icon} size={14} color={active ? '#fff' : colors.brand} /> : null}
+      <Text style={[styles.chipText, active && { color: '#fff' }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -211,7 +211,7 @@ export function ToggleRow({ label, hint, value, onValueChange }) {
         {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       </View>
       <Switch value={value} onValueChange={onValueChange}
-        trackColor={{ false: 'rgba(255,255,255,0.15)', true: colors.brand }} thumbColor="#fff" />
+        trackColor={{ false: colors.borderStrong, true: colors.brand }} thumbColor="#fff" />
     </View>
   );
 }
@@ -229,7 +229,7 @@ export function Stars({ value = 0, size = 13 }) {
     <View style={[styles.row, { gap: 1 }]}>
       {[1, 2, 3, 4, 5].map((i) => {
         const name = value >= i ? 'star' : value >= i - 0.5 ? 'star-half' : 'star-outline';
-        return <Ionicons key={i} name={name} size={size} color="#fbbf24" />;
+        return <Ionicons key={i} name={name} size={size} color="#f59e0b" />;
       })}
     </View>
   );
@@ -237,7 +237,7 @@ export function Stars({ value = 0, size = 13 }) {
 
 export function LinkText({ children, onPress, style }) {
   return (
-    <Text onPress={onPress} style={[{ color: colors.brandLight, fontWeight: '600' }, style]} suppressHighlighting>
+    <Text onPress={onPress} style={[{ color: colors.brand, fontWeight: '700' }, style]} suppressHighlighting>
       {children}
     </Text>
   );
@@ -245,40 +245,35 @@ export function LinkText({ children, onPress, style }) {
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  screenContent: { padding: 20, paddingBottom: 40 },
-  glow: { position: 'absolute', width: 320, height: 320, borderRadius: 160 },
+  screenContent: { padding: 18, paddingBottom: 40 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  logoBox: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
-  logoText: { color: colors.text, fontSize: 18, fontWeight: '700', letterSpacing: -0.3 },
-  card: {
-    backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: 16,
+  logoBox: {
+    width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginRight: 10,
+    backgroundColor: colors.brand,
   },
-  title: { color: colors.text, fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
+  logoDot: { position: 'absolute', top: 4, right: 4, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent },
+  logoText: { color: colors.brand, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: 16, ...shadow },
+  title: { color: colors.text, fontSize: 24, fontWeight: '800', letterSpacing: -0.4 },
   sub: { color: colors.muted, fontSize: 14, marginTop: 4, lineHeight: 20 },
-  sectionLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
+  sectionLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
   btn: { borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: 18 },
   btnSmall: { paddingVertical: 9, paddingHorizontal: 14 },
-  btnGlow: { shadowColor: colors.brand, shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   btnText: { fontSize: 15, fontWeight: '700' },
-  label: { color: colors.textSoft, fontSize: 14, fontWeight: '600', marginBottom: 6 },
-  inputWrap: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.05)', borderColor: colors.border,
-    borderWidth: 1, borderRadius: radius.md,
-  },
-  inputFocused: { borderColor: 'rgba(52,211,153,0.7)', backgroundColor: 'rgba(255,255,255,0.07)' },
-  inputError: { borderColor: 'rgba(248,113,113,0.7)' },
-  input: { flex: 1, color: colors.text, fontSize: 15, paddingHorizontal: 14, paddingVertical: 12 },
+  label: { color: colors.muted, fontSize: 13, fontWeight: '600', marginBottom: 2 },
+  inputWrap: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.borderStrong },
+  inputFocused: { borderBottomColor: colors.brand, borderBottomWidth: 2 },
+  inputError: { borderBottomColor: colors.red },
+  input: { flex: 1, color: colors.text, fontSize: 16, paddingVertical: 10 },
   error: { color: colors.redLight, fontSize: 12, marginTop: 5 },
   hint: { color: colors.faint, fontSize: 12, marginTop: 4 },
-  alert: {
-    flexDirection: 'row', gap: 10, alignItems: 'center', borderWidth: 1, borderRadius: radius.md, padding: 12, marginBottom: 14,
-  },
+  alert: { flexDirection: 'row', gap: 10, alignItems: 'center', borderWidth: 1, borderRadius: radius.md, padding: 12, marginBottom: 14 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
   badgeText: { fontSize: 12, fontWeight: '700' },
   dot: { width: 6, height: 6, borderRadius: 3 },
   chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.border,
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
+    flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.borderStrong,
+    backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 13, paddingVertical: 7,
   },
-  chipText: { color: colors.textSoft, fontSize: 13, fontWeight: '600' },
+  chipText: { color: colors.brand, fontSize: 13, fontWeight: '600' },
 });

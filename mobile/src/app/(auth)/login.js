@@ -53,10 +53,10 @@ export default function Login() {
 
   return (
     <AuthShell
-      hero
-      title="Sign in"
-      subtitle="Welcome back! Sign in to find and book chargers."
-      footer={<Text style={{ color: colors.muted }}>New here? <LinkText onPress={() => router.push('/signup')}>Create an account</LinkText></Text>}
+      tab="signin"
+      title={'Welcome\nto the EV Charge Network'}
+      subtitle="Sign in to find, compare and book chargers."
+      footer={<Text style={{ color: colors.muted }}>New here? <LinkText onPress={() => router.replace('/signup')}>Create an account</LinkText></Text>}
     >
       <Alert type="success">{notice}</Alert>
       <Alert>{error}</Alert>

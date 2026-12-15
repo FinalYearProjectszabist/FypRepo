@@ -64,21 +64,21 @@ export default function Profile() {
       <Title>Profile</Title>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 }}>
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: colors.bg, fontWeight: '800', fontSize: 18 }}>{initials}</Text>
+          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 18 }}>{initials}</Text>
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>{user.fullName}</Text>
           <Text style={{ color: colors.muted, fontSize: 13 }}>{user.email}</Text>
-          <Text style={{ color: colors.brandLight, fontSize: 12, marginTop: 2 }}>{ROLE_LABEL[user.role]}</Text>
+          <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600', marginTop: 2 }}>{ROLE_LABEL[user.role]}</Text>
         </View>
       </Card>
 
       <Pressable onPress={() => router.push('/security')}>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-          <Ionicons name="shield-checkmark" size={22} color={colors.brandLight} />
+          <Ionicons name="shield-checkmark-outline" size={22} color={colors.accent} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: colors.text, fontWeight: '700' }}>Two-step verification</Text>
-            <Text style={{ color: user.mfaEnabled ? colors.brandLight : colors.amberLight, fontSize: 12 }}>
+            <Text style={{ color: user.mfaEnabled ? colors.successText : colors.amberLight, fontSize: 12 }}>
               {user.mfaEnabled ? 'Enabled' : 'Disabled'}
             </Text>
           </View>

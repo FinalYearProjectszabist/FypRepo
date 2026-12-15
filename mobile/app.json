@@ -5,14 +5,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.szabist.evcharge"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#050a14",
+        "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -42,7 +42,7 @@
       ]
     ],
     "scheme": "evcharge",
-    "backgroundColor": "#050a14",
+    "backgroundColor": "#f3f4f8",
     "extra": {
       "googleWebClientId": "87820751574-p9pmpbt07crfb166152nm434001o21u9.apps.googleusercontent.com"
     }

@@ -57,26 +57,26 @@ export const AREAS = [
 export const PAKISTAN_REGION = { latitude: 30.3753, longitude: 69.3451, latitudeDelta: 12, longitudeDelta: 12 };
 
 export const AVAILABILITY = {
-  AVAILABLE: { label: 'Available', color: colors.brand, bg: colors.brandSoft, text: colors.brandLight },
+  AVAILABLE: { label: 'Available', color: colors.success, bg: colors.successSoft, text: colors.successText },
   BUSY: { label: 'All busy', color: colors.amber, bg: colors.amberSoft, text: colors.amberLight },
-  CLOSED: { label: 'Closed now', color: colors.faint, bg: colors.slateSoft, text: colors.textSoft },
+  CLOSED: { label: 'Closed now', color: colors.faint, bg: colors.slateSoft, text: colors.muted },
   UNAVAILABLE: { label: 'Unavailable', color: colors.red, bg: colors.redSoft, text: colors.redLight },
 };
 
 export const CHARGER_STATUS = {
-  AVAILABLE: { label: 'Available', color: colors.brandLight },
+  AVAILABLE: { label: 'Available', color: colors.successText },
   OCCUPIED: { label: 'In use', color: colors.amberLight },
   OUT_OF_SERVICE: { label: 'Out of service', color: colors.redLight },
 };
 
 export const COMPATIBILITY = {
-  COMPATIBLE: { label: 'Fits your car', icon: 'checkmark-circle', color: colors.brandLight, bg: colors.brandSoft },
+  COMPATIBLE: { label: 'Fits your car', icon: 'checkmark-circle', color: colors.successText, bg: colors.successSoft },
   PARTIAL: { label: 'Some chargers fit', icon: 'alert-circle', color: colors.amberLight, bg: colors.amberSoft },
   INCOMPATIBLE: { label: "Doesn't fit your car", icon: 'close-circle', color: colors.redLight, bg: colors.redSoft },
 };
 
 export const VERDICT = {
-  OK: { label: 'Good to book', icon: 'checkmark-circle', color: colors.brandLight, bg: colors.brandSoft },
+  OK: { label: 'Good to book', icon: 'checkmark-circle', color: colors.successText, bg: colors.successSoft },
   WARNING: { label: 'You can book — please check these', icon: 'warning', color: colors.amberLight, bg: colors.amberSoft },
   BLOCKED: { label: "This charger can't be booked", icon: 'close-circle', color: colors.redLight, bg: colors.redSoft },
 };

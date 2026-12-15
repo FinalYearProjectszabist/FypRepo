@@ -1,26 +1,41 @@
-import { Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
 import { colors } from '../lib/theme';
-import { Card, Logo, Screen } from './ui';
+import { Logo, Screen } from './ui';
 
-/** Layout for the sign-in screens: logo, glass card with title, optional footer. */
-export default function AuthShell({ title, subtitle, children, footer, hero }) {
+function Tabs({ tab }) {
+  const item = (key, label, href) => {
+    const active = tab === key;
+    return (
+      <Pressable onPress={() => !active && router.replace(href)} hitSlop={8} style={{ alignItems: 'center' }}>
+        <Text style={{ color: active ? colors.brand : colors.faint, fontWeight: active ? '800' : '600', fontSize: 15 }}>{label}</Text>
+        <View style={{ height: 3, width: 28, borderRadius: 2, marginTop: 6, backgroundColor: active ? colors.accent : 'transparent' }} />
+      </Pressable>
+    );
+  };
   return (
-    <Screen contentStyle={{ flexGrow: 1, justifyContent: 'center' }}>
-      <View style={{ alignItems: 'center', marginBottom: 24, marginTop: 12 }}>
-        <Logo size="lg" />
-        {hero ? (
-          <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 14, fontSize: 15, lineHeight: 21 }}>
-            Charge smarter. <Text style={{ color: colors.brandLight, fontWeight: '700' }}>Drive further.</Text>{'\n'}
-            Find, compare and book chargers across Pakistan.
-          </Text>
-        ) : null}
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 22, marginTop: 26 }}>
+      {item('signin', 'Sign In', '/login')}
+      <View style={{ width: 1, height: 18, backgroundColor: colors.border }} />
+      {item('signup', 'Sign Up', '/signup')}
+    </View>
+  );
+}
+
+/** Sign-in screens: white page, centred logo, Sign In | Sign Up tabs, left-aligned welcome title. */
+export default function AuthShell({ title, subtitle, children, footer, tab }) {
+  return (
+    <Screen white contentStyle={{ flexGrow: 1, paddingHorizontal: 26, paddingTop: 36 }}>
+      <View style={{ alignItems: 'center' }}>
+        <Logo size="lg" stacked />
       </View>
-      <Card style={{ padding: 22 }}>
-        <Text style={{ color: colors.text, fontSize: 22, fontWeight: '800' }}>{title}</Text>
-        {subtitle ? <Text style={{ color: colors.muted, marginTop: 6, marginBottom: 4, lineHeight: 20 }}>{subtitle}</Text> : null}
-        <View style={{ marginTop: 18 }}>{children}</View>
-      </Card>
-      {footer ? <View style={{ marginTop: 20, alignItems: 'center' }}>{footer}</View> : null}
+      {tab ? <Tabs tab={tab} /> : null}
+      <View style={{ marginTop: tab ? 28 : 36, marginBottom: 22 }}>
+        <Text style={{ color: colors.text, fontSize: 24, fontWeight: '800', lineHeight: 30 }}>{title}</Text>
+        {subtitle ? <Text style={{ color: colors.muted, marginTop: 6, lineHeight: 20 }}>{subtitle}</Text> : null}
+      </View>
+      {children}
+      {footer ? <View style={{ marginTop: 22, alignItems: 'center' }}>{footer}</View> : null}
     </Screen>
   );
 }

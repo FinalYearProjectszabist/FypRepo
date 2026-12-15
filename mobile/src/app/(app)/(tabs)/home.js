@@ -2,24 +2,26 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useState } from 'react';
-import { Text, View } from 'react-native';
-import { Badge, Button, Card, Logo, Screen } from '../../../components/ui';
+import { Pressable, Text, View } from 'react-native';
+import { Logo, Screen } from '../../../components/ui';
 import { ROLE_LABEL, useAuth } from '../../../context/AuthContext';
 import { vehicleApi } from '../../../lib/endpoints';
-import { colors } from '../../../lib/theme';
+import { CONNECTOR_LABEL } from '../../../lib/stations';
+import { colors, shadow } from '../../../lib/theme';
 
-function Tile({ icon, title, children, cta, onPress }) {
+/** White tile with a red outline icon (2-column grid, M-Tag style). */
+function Tile({ icon, label, onPress }) {
   return (
-    <Card style={{ marginBottom: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSoft }}>
-          <Ionicons name={icon} size={20} color={colors.brandLight} />
-        </View>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, flex: 1 }}>{title}</Text>
+    <Pressable onPress={onPress}
+      style={({ pressed }) => ({
+        width: '48%', aspectRatio: 1.25, backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: colors.border,
+        alignItems: 'center', justifyContent: 'center', padding: 10, marginBottom: 14, opacity: pressed ? 0.8 : 1, ...shadow,
+      })}>
+      <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={26} color={colors.accent} />
       </View>
-      <View style={{ marginTop: 10 }}>{children}</View>
-      {cta ? <Button title={cta} variant="secondary" small onPress={onPress} style={{ marginTop: 12, alignSelf: 'flex-start' }} /> : null}
-    </Card>
+      <Text style={{ color: colors.text, fontWeight: '700', marginTop: 10, textAlign: 'center' }}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -33,66 +35,99 @@ export default function Home() {
     if (isDriver) vehicleApi.list().then(setVehicles).catch(() => {});
   }, [isDriver]));
 
-  const stats = isDriver
-    ? [['Vehicles', vehicles.length], ['Battery', primary ? `${primary.currentBatteryPercent}%` : '—'], ['Range', primary ? `${primary.estimatedRangeLeftKm} km` : '—']]
-    : [['Chargers', 0], ['Bookings', 0], ['Earnings', 'Rs 0']];
+  const tiles = isDriver
+    ? [
+      ['map-outline', 'Find Chargers', () => router.navigate('/stations')],
+      ['car-sport-outline', 'My Vehicles', () => router.navigate('/vehicles')],
+      ['add-circle-outline', 'Add Vehicle', () => router.push('/vehicle-form')],
+      ['shield-checkmark-outline', 'Security', () => router.push('/security')],
+      ['person-outline', 'My Profile', () => router.navigate('/profile')],
+      ['key-outline', 'Change Password', () => router.navigate('/profile')],
+    ]
+    : [
+      ['map-outline', 'Find Chargers', () => router.navigate('/stations')],
+      ['shield-checkmark-outline', 'Security', () => router.push('/security')],
+      ['person-outline', 'My Profile', () => router.navigate('/profile')],
+      ['key-outline', 'Change Password', () => router.navigate('/profile')],
+    ];
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      {/* Header: logo + profile button */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <Logo />
-        <Badge label={ROLE_LABEL[user.role]} color={colors.brandLight} bg={colors.brandSoft} />
+        <Pressable onPress={() => router.navigate('/profile')} hitSlop={8}
+          style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="person-outline" size={19} color={colors.accent} />
+        </Pressable>
       </View>
 
-      <LinearGradient colors={['rgba(16,185,129,0.25)', 'rgba(15,26,43,0.9)', 'rgba(6,182,212,0.18)']}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-        style={{ borderRadius: 22, padding: 20, borderWidth: 1, borderColor: colors.border, marginBottom: 16 }}>
-        <Text style={{ color: colors.brandLight, fontWeight: '600' }}>Welcome back</Text>
-        <Text style={{ color: colors.text, fontSize: 28, fontWeight: '800', marginTop: 2 }}>
-          Hi, {user.fullName.split(' ')[0]} 👋
-        </Text>
-        <Text style={{ color: colors.textSoft, marginTop: 6, lineHeight: 20 }}>
-          {isDriver ? 'Find compatible chargers, see the cost upfront, and book a slot.'
-            : 'List your chargers, set your rates and track usage from one place.'}
-        </Text>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
-          {stats.map(([k, v]) => (
-            <View key={k} style={{ flex: 1, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(5,10,20,0.45)', padding: 10 }}>
-              <Text style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>{v}</Text>
-              <Text style={{ color: colors.muted, fontSize: 11 }}>{k}</Text>
-            </View>
-          ))}
+      {/* Banner */}
+      <LinearGradient colors={['#2e2a72', '#1c1950']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        style={{ borderRadius: 16, padding: 18, overflow: 'hidden', marginBottom: 8 }}>
+        <View style={{ position: 'absolute', right: -30, top: -30, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(225,37,27,0.25)' }} />
+        <View style={{ position: 'absolute', right: 18, top: 22 }}>
+          <Ionicons name="flash" size={64} color="rgba(255,255,255,0.18)" />
         </View>
+        <Text style={{ color: '#c7c5ec', fontWeight: '600' }}>Assalam-o-Alaikum, {user.fullName.split(' ')[0]}</Text>
+        <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 4 }}>Charge smarter.{'\n'}Drive further.</Text>
+        <Text style={{ color: '#c7c5ec', marginTop: 6, fontSize: 13 }}>
+          {isDriver ? 'Compatible chargers, upfront cost, slot booking.' : 'List your chargers and manage bookings.'}
+        </Text>
       </LinearGradient>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 5, marginBottom: 16 }}>
+        {[0, 1, 2, 3].map((i) => (
+          <View key={i} style={{ width: i === 0 ? 16 : 6, height: 6, borderRadius: 3, backgroundColor: i === 0 ? colors.accent : colors.borderStrong }} />
+        ))}
+      </View>
 
-      <Tile icon="map" title="Find chargers" cta="Open map" onPress={() => router.navigate('/stations')}>
-        <Text style={{ color: colors.muted, lineHeight: 20 }}>
-          Search nearby stations by connector, price, rating and facilities — see who is free right now.
-        </Text>
-      </Tile>
+      {/* Primary vehicle card (like M-Tag's balance card) */}
       {isDriver ? (
-        <Tile icon="car-sport" title="Primary vehicle" cta={primary ? 'Manage vehicles' : 'Add your EV'}
-          onPress={() => router.navigate('/vehicles')}>
-          {primary ? (
-            <>
-              <Text style={{ color: colors.text, fontWeight: '600' }}>{primary.make} {primary.model} ({primary.year})</Text>
-              <Text style={{ color: colors.muted, marginTop: 2 }}>
-                Fits: {primary.compatibleConnectors.join(' · ')}
+        <View style={{ backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 16, marginBottom: 18, ...shadow }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="car-sport" size={28} color={colors.brand} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>{primary ? 'Primary vehicle' : ROLE_LABEL[user.role]}</Text>
+              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>
+                {primary ? `${primary.make} ${primary.model}` : 'No vehicle added'}
               </Text>
-            </>
-          ) : (
-            <Text style={{ color: colors.muted }}>Add your car so we only show chargers that fit its connector.</Text>
-          )}
-        </Tile>
+              {primary ? (
+                <Text style={{ color: colors.muted, fontSize: 12, marginTop: 1 }}>
+                  {primary.compatibleConnectors.map((c) => CONNECTOR_LABEL[c]).join(' · ')}
+                </Text>
+              ) : null}
+            </View>
+            {primary ? (
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text style={{ color: colors.brand, fontSize: 22, fontWeight: '800' }}>{primary.currentBatteryPercent}%</Text>
+                <Text style={{ color: colors.muted, fontSize: 11 }}>~{primary.estimatedRangeLeftKm} km left</Text>
+              </View>
+            ) : null}
+          </View>
+          <Pressable onPress={() => (primary ? router.navigate('/stations') : router.push('/vehicle-form'))}
+            style={({ pressed }) => ({
+              marginTop: 14, backgroundColor: colors.brand, borderRadius: 999, paddingVertical: 11, alignItems: 'center',
+              flexDirection: 'row', justifyContent: 'center', gap: 8, opacity: pressed ? 0.85 : 1,
+            })}>
+            <Ionicons name={primary ? 'flash' : 'add'} size={16} color="#fff" />
+            <Text style={{ color: '#fff', fontWeight: '700' }}>{primary ? 'Find a compatible charger' : 'Add your EV'}</Text>
+          </Pressable>
+        </View>
       ) : null}
-      <Tile icon="shield-checkmark" title="Account security" cta="Security settings" onPress={() => router.push('/security')}>
-        <Text style={{ color: colors.muted }}>
-          Two-step verification is{' '}
-          <Text style={{ color: user.mfaEnabled ? colors.brandLight : colors.amberLight, fontWeight: '700' }}>
-            {user.mfaEnabled ? 'ON' : 'OFF'}
-          </Text>
+
+      {/* Quick actions grid */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+        {tiles.map(([icon, label, onPress]) => <Tile key={label} icon={icon} label={label} onPress={onPress} />)}
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: colors.border }}>
+        <Ionicons name={user.mfaEnabled ? 'shield-checkmark' : 'shield-outline'} size={18} color={user.mfaEnabled ? colors.success : colors.amber} />
+        <Text style={{ color: colors.textSoft, flex: 1, fontSize: 13 }}>
+          Two-step verification is <Text style={{ fontWeight: '800', color: user.mfaEnabled ? colors.successText : colors.amberLight }}>{user.mfaEnabled ? 'ON' : 'OFF'}</Text>
         </Text>
-      </Tile>
+      </View>
     </Screen>
   );
 }

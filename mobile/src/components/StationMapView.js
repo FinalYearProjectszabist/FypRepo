@@ -19,21 +19,19 @@ const HTML = `<!doctype html><html><head>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-  html, body, #map { margin: 0; height: 100%; background: #050a14; font-family: -apple-system, Roboto, sans-serif; }
-  .tiles { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+  html, body, #map { margin: 0; height: 100%; background: #eef0f4; font-family: -apple-system, Roboto, sans-serif; }
   .pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center;
-         box-shadow: 0 0 0 3px rgba(5,10,20,.85), 0 0 14px var(--c); background: var(--c); }
-  .pin span { transform: rotate(45deg); color: #050a14; font: 800 12px sans-serif; }
-  .me { width: 18px; height: 18px; border-radius: 50%; background: #22d3ee; border: 3px solid #050a14; box-shadow: 0 0 0 6px rgba(34,211,238,.25); }
-  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #0f1a2b; color: #e2e8f0; border: 1px solid rgba(255,255,255,.12); }
+         box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(0,0,0,.3); background: var(--c); }
+  .pin span { transform: rotate(45deg); color: #fff; font: 800 12px sans-serif; }
+  .me { width: 18px; height: 18px; border-radius: 50%; background: #2e2a72; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(46,42,114,.2); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #fff; color: #3f4060; border: 1px solid #e6e8f0; }
   .leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.35; }
-  .leaflet-container a.leaflet-popup-close-button { color: #94a3b8; }
-  .leaflet-control-attribution { background: rgba(5,10,20,.7) !important; color: #64748b !important; font-size: 9px; }
-  .leaflet-control-attribution a { color: #94a3b8 !important; }
-  .t { font-weight: 700; color: #fff; margin: 2px 0; } .m { color: #94a3b8; font-size: 12px; }
+  .leaflet-container a.leaflet-popup-close-button { color: #6b6f86; }
+  .leaflet-control-attribution { font-size: 9px; }
+  .t { font-weight: 700; color: #1c1b3f; margin: 2px 0; } .m { color: #6b6f86; font-size: 12px; }
   .s { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
   button { margin-top: 8px; width: 100%; border: 0; border-radius: 8px; padding: 8px; font-weight: 700;
-           background: linear-gradient(90deg,#10b981,#06b6d4); color: #050a14; }
+           background: #2e2a72; color: #fff; }
 </style></head><body><div id="map"></div><script>
   var map = L.map('map', { zoomControl: false, attributionControl: true }).setView([30.3753, 69.3451], 5);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -47,7 +45,7 @@ const HTML = `<!doctype html><html><head>
     if (d.center) {
       pts.push(d.center);
       L.marker(d.center, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18] }), interactive: false }).addTo(layer);
-      if (d.radiusKm) L.circle(d.center, { radius: d.radiusKm * 1000, color: '#10b981', weight: 1, fillOpacity: 0.04, dashArray: '4 6' }).addTo(layer);
+      if (d.radiusKm) L.circle(d.center, { radius: d.radiusKm * 1000, color: '#2e2a72', weight: 1, fillOpacity: 0.04, dashArray: '4 6' }).addTo(layer);
     }
     d.stations.forEach(function (s) {
       pts.push([s.lat, s.lng]);
@@ -65,7 +63,7 @@ const HTML = `<!doctype html><html><head>
   send({ type: 'ready' });
 </script></body></html>`;
 
-const COMPAT_COLOR = { COMPATIBLE: '#34d399', PARTIAL: '#fbbf24', INCOMPATIBLE: '#f87171' };
+const COMPAT_COLOR = { COMPATIBLE: '#15803d', PARTIAL: '#b45309', INCOMPATIBLE: '#b91c1c' };
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function toMapData(stations, center, radiusKm) {
@@ -150,7 +148,7 @@ export default function StationMapView({ stations, center, radiusKm, onOpen }) {
           style={{ flex: 1, backgroundColor: colors.bg }}
         />
       </MapErrorBoundary>
-      <View pointerEvents="none" style={{ position: 'absolute', bottom: 10, left: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 10, backgroundColor: 'rgba(5,10,20,0.85)', padding: 8, borderRadius: 10 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: 10, left: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 10, backgroundColor: 'rgba(255,255,255,0.95)', padding: 8, borderRadius: 10 }}>
         {Object.entries(AVAILABILITY).map(([k, v]) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: v.color }} />

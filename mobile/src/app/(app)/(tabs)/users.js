@@ -51,7 +51,7 @@ export default function Users() {
             {u.id === me.id ? <Text style={{ color: colors.faint, fontSize: 12 }}>You</Text> : (
               <Pressable onPress={() => toggle(u)}>
                 <Badge label={u.enabled ? 'Active' : 'Disabled'}
-                  color={u.enabled ? colors.brandLight : colors.redLight} bg={u.enabled ? colors.brandSoft : colors.redSoft} />
+                  color={u.enabled ? colors.successText : colors.redLight} bg={u.enabled ? colors.successSoft : colors.redSoft} />
               </Pressable>
             )}
           </View>

@@ -17,7 +17,7 @@ export default function StationCard({ station: s, onPress }) {
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>
             {CATEGORY_LABEL[s.category].toUpperCase()}
-            {s.distanceKm !== null ? <Text style={{ color: colors.brandLight }}>{'  ·  '}{distanceLabel(s.distanceKm)}</Text> : null}
+            {s.distanceKm !== null ? <Text style={{ color: colors.accent }}>{'  ·  '}{distanceLabel(s.distanceKm)}</Text> : null}
           </Text>
           <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 3 }} numberOfLines={1}>{s.name}</Text>
           <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }} numberOfLines={1}>{s.address}, {s.city}</Text>
@@ -63,11 +63,11 @@ export default function StationCard({ station: s, onPress }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
         {s.connectors.map((c) => (
           <View key={c} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.cyanSoft }}>
-            <Text style={{ color: '#a5f3fc', fontSize: 12, fontWeight: '600' }}>{CONNECTOR_LABEL[c]}</Text>
+            <Text style={{ color: colors.brand, fontSize: 12, fontWeight: '700' }}>{CONNECTOR_LABEL[c]}</Text>
           </View>
         ))}
         {s.facilities.slice(0, 3).map((f) => (
-          <View key={f} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.05)' }}>
+          <View key={f} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.slateSoft }}>
             <Text style={{ color: colors.muted, fontSize: 12 }}>{FACILITY_LABEL[f]}</Text>
           </View>
         ))}

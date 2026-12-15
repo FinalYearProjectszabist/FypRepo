@@ -143,16 +143,16 @@ export default function StationDetails() {
               style={{
                 borderRadius: 14, borderWidth: 1, padding: 12, marginBottom: 8,
                 borderColor: selected ? colors.brand : colors.border,
-                backgroundColor: selected ? colors.brandSoft : 'rgba(255,255,255,0.03)',
+                backgroundColor: selected ? colors.brandSoft : '#fff',
                 opacity: c.compatible === false ? 0.65 : 1,
               }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 {vehicleId ? (
                   <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={18}
-                    color={selected ? colors.brandLight : colors.faint} />
+                    color={selected ? colors.brand : colors.faint} />
                 ) : null}
                 <Text style={{ color: colors.textSoft, width: 46 }}>{c.label}</Text>
-                <Text style={{ color: '#a5f3fc', fontWeight: '700', width: 72 }}>{CONNECTOR_LABEL[c.connectorType]}</Text>
+                <Text style={{ color: colors.brand, fontWeight: '700', width: 72 }}>{CONNECTOR_LABEL[c.connectorType]}</Text>
                 <Text style={{ color: colors.text }}>{Number(c.powerKw)} kW</Text>
                 <Text style={{ color: CHARGER_STATUS[c.status].color, fontSize: 12, fontWeight: '700', marginLeft: 'auto' }}>
                   {CHARGER_STATUS[c.status].label}
@@ -162,7 +162,7 @@ export default function StationDetails() {
                 {formatPkr(c.pricePerKwh)}/kWh
               </Text>
               {c.compatible !== null && c.compatible !== undefined ? (
-                <Text style={{ color: c.compatible ? colors.brandLight : colors.redLight, fontSize: 12, marginTop: 4, marginLeft: vehicleId ? 28 : 0 }}>
+                <Text style={{ color: c.compatible ? colors.successText : colors.redLight, fontSize: 12, marginTop: 4, marginLeft: vehicleId ? 28 : 0 }}>
                   {c.compatible ? '✓ ' : '✕ '}{c.compatibilityNote}
                 </Text>
               ) : null}
@@ -183,7 +183,7 @@ export default function StationDetails() {
         <View style={{ flex: 1 }}>
           <SectionLabel>Opening hours</SectionLabel>
           <Text style={{ color: colors.textSoft }}>{hoursLabel(s)}</Text>
-          <Text style={{ color: s.openNow ? colors.brandLight : colors.faint, fontWeight: '700', fontSize: 12, marginTop: 2 }}>
+          <Text style={{ color: s.openNow ? colors.successText : colors.faint, fontWeight: '700', fontSize: 12, marginTop: 2 }}>
             {s.openNow ? 'Open now' : 'Closed now'}
           </Text>
         </View>

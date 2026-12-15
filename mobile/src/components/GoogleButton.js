@@ -37,7 +37,8 @@ export default function GoogleButton({ onIdToken, onError, label = 'Continue wit
       <Pressable onPress={press} disabled={busy}
         style={({ pressed }) => ({
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-          backgroundColor: '#fff', borderRadius: 12, paddingVertical: 13, opacity: pressed || busy ? 0.85 : 1,
+          backgroundColor: '#fff', borderRadius: 12, paddingVertical: 13, borderWidth: 1, borderColor: colors.borderStrong,
+          opacity: pressed || busy ? 0.85 : 1,
         })}>
         {busy ? <ActivityIndicator color="#1f2937" /> : <Ionicons name="logo-google" size={18} color="#ea4335" />}
         <Text style={{ color: '#1f2937', fontWeight: '700', fontSize: 15 }}>{label}</Text>

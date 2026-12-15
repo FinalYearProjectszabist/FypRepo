@@ -1,6 +1,6 @@
 # EV Charge Network — Mobile App (React Native + Expo)
 
-Driver ki mobile app. **Backend wahi hai** (`../backend`, Spring Boot + PostgreSQL) — app usi ki REST APIs call karti hai.
+Driver ki mobile app — light theme (white cards, navy primary, red accent), M-Tag / One Network jaisi Pakistani apps ke style pe. **Backend wahi hai** (`../backend`, Spring Boot + PostgreSQL) — app usi ki REST APIs call karti hai.
 
 | | |
 |---|---|

@@ -67,9 +67,10 @@ export default function Signup() {
 
   return (
     <AuthShell
-      title="Create your account"
-      subtitle="Join Pakistan's connected EV charging network."
-      footer={<Text style={{ color: colors.muted }}>Already have an account? <LinkText onPress={() => router.back()}>Sign in</LinkText></Text>}
+      tab="signup"
+      title={'Welcome\nto the EV Charge Network'}
+      subtitle="Create your account to get started."
+      footer={<Text style={{ color: colors.muted }}>Already have an account? <LinkText onPress={() => router.replace('/login')}>Sign in</LinkText></Text>}
     >
       <Alert>{error}</Alert>
       <Text style={{ color: colors.textSoft, fontWeight: '600', marginBottom: 8 }}>I am a…</Text>
@@ -81,9 +82,9 @@ export default function Signup() {
               style={{
                 flex: 1, padding: 12, borderRadius: 14, borderWidth: 1,
                 borderColor: active ? colors.brand : colors.border,
-                backgroundColor: active ? colors.brandSoft : 'rgba(255,255,255,0.03)',
+                backgroundColor: active ? colors.brandSoft : '#fff',
               }}>
-              <Ionicons name={r.icon} size={20} color={active ? colors.brandLight : colors.muted} />
+              <Ionicons name={r.icon} size={20} color={active ? colors.accent : colors.muted} />
               <Text style={{ color: colors.text, fontWeight: '700', marginTop: 6 }}>{r.title}</Text>
               <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{r.desc}</Text>
             </Pressable>

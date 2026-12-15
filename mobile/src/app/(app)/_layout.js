@@ -12,8 +12,9 @@ export default function AppLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.bgSoft },
-        headerTintColor: colors.text,
+        headerStyle: { backgroundColor: '#fff' },
+        headerTintColor: colors.brand,
+        headerShadowVisible: true,
         headerTitleStyle: { fontWeight: '700' },
         contentStyle: { backgroundColor: colors.bg },
         animation: 'slide_from_right',

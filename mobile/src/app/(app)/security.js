@@ -53,7 +53,7 @@ export default function Security() {
     <Screen edges={[]}>
       <Card>
         <Badge label={user.mfaEnabled ? 'Enabled' : 'Disabled'}
-          color={user.mfaEnabled ? colors.brandLight : colors.amberLight} bg={user.mfaEnabled ? colors.brandSoft : colors.amberSoft} />
+          color={user.mfaEnabled ? colors.successText : colors.amberLight} bg={user.mfaEnabled ? colors.successSoft : colors.amberSoft} />
         <Text style={{ color: colors.muted, marginTop: 10, marginBottom: 16, lineHeight: 20 }}>
           After your password, sign-in will also ask for a 6-digit code that we email to{' '}
           <Text style={{ color: colors.text, fontWeight: '700' }}>{user.email}</Text>.
