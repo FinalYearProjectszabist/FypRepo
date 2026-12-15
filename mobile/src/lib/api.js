@@ -24,9 +24,18 @@ export const API_URL = resolveBaseUrl();
 let token = null;
 let onUnauthorized = () => {};
 
+// SecureStore (encrypted) on the phone; localStorage only for the browser preview.
+const storage = Platform.OS === 'web'
+  ? {
+    get: async (k) => window.localStorage.getItem(k),
+    set: async (k, v) => window.localStorage.setItem(k, v),
+    remove: async (k) => window.localStorage.removeItem(k),
+  }
+  : { get: SecureStore.getItemAsync, set: SecureStore.setItemAsync, remove: SecureStore.deleteItemAsync };
+
 export async function loadToken() {
   try {
-    token = await SecureStore.getItemAsync(TOKEN_KEY);
+    token = await storage.get(TOKEN_KEY);
   } catch {
     token = null;
   }
@@ -36,8 +45,8 @@ export async function loadToken() {
 export async function saveToken(value) {
   token = value;
   try {
-    if (value) await SecureStore.setItemAsync(TOKEN_KEY, value);
-    else await SecureStore.deleteItemAsync(TOKEN_KEY);
+    if (value) await storage.set(TOKEN_KEY, value);
+    else await storage.remove(TOKEN_KEY);
   } catch {
     // keep the in-memory token; the user will just sign in again next launch
   }
