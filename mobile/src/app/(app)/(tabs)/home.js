@@ -5,7 +5,8 @@ import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Logo, Screen } from '../../../components/ui';
 import { ROLE_LABEL, useAuth } from '../../../context/AuthContext';
-import { vehicleApi } from '../../../lib/endpoints';
+import { slotLabel, BOOKING_STATUS } from '../../../lib/bookings';
+import { bookingApi, vehicleApi } from '../../../lib/endpoints';
 import { CONNECTOR_LABEL } from '../../../lib/stations';
 import { colors, shadow } from '../../../lib/theme';
 
@@ -28,21 +29,25 @@ function Tile({ icon, label, onPress }) {
 export default function Home() {
   const { user } = useAuth();
   const [vehicles, setVehicles] = useState([]);
+  const [next, setNext] = useState(null);
   const isDriver = user.role === 'DRIVER';
   const primary = vehicles.find((v) => v.primaryVehicle);
 
   useFocusEffect(useCallback(() => {
-    if (isDriver) vehicleApi.list().then(setVehicles).catch(() => {});
+    if (isDriver) {
+      vehicleApi.list().then(setVehicles).catch(() => {});
+      bookingApi.list().then((l) => setNext(l.upcoming[0] || null)).catch(() => {});
+    }
   }, [isDriver]));
 
   const tiles = isDriver
     ? [
       ['map-outline', 'Find Chargers', () => router.navigate('/stations')],
       ['car-sport-outline', 'My Vehicles', () => router.navigate('/vehicles')],
+      ['calendar-outline', 'My Bookings', () => router.navigate('/bookings')],
       ['add-circle-outline', 'Add Vehicle', () => router.push('/vehicle-form')],
       ['shield-checkmark-outline', 'Security', () => router.push('/security')],
       ['person-outline', 'My Profile', () => router.navigate('/profile')],
-      ['key-outline', 'Change Password', () => router.navigate('/profile')],
     ]
     : [
       ['map-outline', 'Find Chargers', () => router.navigate('/stations')],
@@ -115,6 +120,26 @@ export default function Home() {
             <Text style={{ color: '#fff', fontWeight: '700' }}>{primary ? 'Find a compatible charger' : 'Add your EV'}</Text>
           </Pressable>
         </View>
+      ) : null}
+
+      {/* Next booking (Module 5) */}
+      {next ? (
+        <Pressable onPress={() => router.push({ pathname: '/booking/[id]', params: { id: next.id } })}
+          style={({ pressed }) => ({
+            flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 14, padding: 14,
+            borderWidth: 1, borderColor: next.overstaying ? colors.red : colors.brand, marginBottom: 18, opacity: pressed ? 0.85 : 1,
+          })}>
+          <Ionicons name={next.overstaying ? 'alert-circle' : BOOKING_STATUS[next.status].icon} size={26}
+            color={next.overstaying ? colors.redLight : colors.brand} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.muted, fontSize: 12 }}>
+              {next.overstaying ? `Overstay · ${next.overstayMinutes} min over` : next.status === 'CHARGING' ? 'Charging now' : 'Next booking'}
+            </Text>
+            <Text style={{ color: colors.text, fontWeight: '800' }}>{slotLabel(next.startAt, next.endAt)}</Text>
+            <Text style={{ color: colors.textSoft, fontSize: 12 }}>{next.stationName} · {next.chargerLabel}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        </Pressable>
       ) : null}
 
       {/* Quick actions grid */}

@@ -64,3 +64,30 @@ export const compatibilityApi = {
 export const costApi = {
   estimate: (body, signal) => api.post('/cost/estimate', body, { signal }).then((r) => r.data),
 };
+
+/** Module 5 — Booking and Queue. */
+export const availabilityApi = {
+  station: (stationId) => api.get(`/availability/stations/${stationId}`).then((r) => r.data),
+};
+
+export const bookingApi = {
+  slots: (params, signal) => api.get('/bookings/slots', { params: toQuery(params), signal }).then((r) => r.data),
+  create: (body) => api.post('/bookings', body).then((r) => r.data),
+  list: () => api.get('/bookings').then((r) => r.data),
+  get: (id) => api.get(`/bookings/${id}`).then((r) => r.data),
+  cancel: (id, reason) => api.post(`/bookings/${id}/cancel`, { reason }).then((r) => r.data),
+  reschedule: (id, body) => api.put(`/bookings/${id}/reschedule`, body).then((r) => r.data),
+  checkIn: (id) => api.post(`/bookings/${id}/check-in`).then((r) => r.data),
+  finish: (id) => api.post(`/bookings/${id}/finish`).then((r) => r.data),
+};
+
+export const queueApi = {
+  join: (body) => api.post('/queue', body).then((r) => r.data),
+  mine: () => api.get('/queue/me').then((r) => r.data.entry),
+  leave: (id) => api.delete(`/queue/${id}`),
+};
+
+export const notificationApi = {
+  list: () => api.get('/notifications').then((r) => r.data),
+  readAll: () => api.post('/notifications/read-all'),
+};

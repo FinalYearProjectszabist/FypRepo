@@ -22,6 +22,8 @@ export default function AppLayout() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="station/[id]" options={{ title: 'Station details' }} />
+      <Stack.Screen name="book" options={{ title: 'Book a slot' }} />
+      <Stack.Screen name="booking/[id]" options={{ title: 'Booking' }} />
       <Stack.Screen name="vehicle-form" options={{ title: 'Vehicle' }} />
       <Stack.Screen name="security" options={{ title: 'Two-step verification' }} />
     </Stack>

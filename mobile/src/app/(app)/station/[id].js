@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import CostCalculator from '../../../components/CostCalculator';
+import QueueCard from '../../../components/QueueCard';
 import { Alert, Badge, Button, Card, Loading, Screen, SectionLabel, Stars } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { parseError } from '../../../lib/api';
-import { compatibilityApi, stationApi } from '../../../lib/endpoints';
+import { LIVE_STATE, timeOf } from '../../../lib/bookings';
+import { availabilityApi, compatibilityApi, queueApi, stationApi, vehicleApi } from '../../../lib/endpoints';
 import {
   AVAILABILITY, CATEGORY_LABEL, CHARGER_STATUS, COMPATIBILITY, CONNECTOR_LABEL, directionsUrl, distanceLabel,
   FACILITY_LABEL, formatPkr, hhmm, hoursLabel, SEVERITY, VERDICT,
@@ -60,6 +62,42 @@ export default function StationDetails() {
   const [chargerId, setChargerId] = useState(null);
   const [check, setCheck] = useState(null);
   const [checking, setChecking] = useState(false);
+  const [live, setLive] = useState(null);
+  const [joining, setJoining] = useState(false);
+  const [myQueue, setMyQueue] = useState(null);
+
+  // Real Time Availability Check: refresh every 15 s while this screen is open
+  useFocusEffect(useCallback(() => {
+    const tick = () => {
+      availabilityApi.station(id).then(setLive).catch(() => {});
+      if (isDriver) queueApi.mine().then(setMyQueue).catch(() => {});
+    };
+    tick();
+    const t = setInterval(tick, 15000);
+    return () => clearInterval(t);
+  }, [id, isDriver]));
+
+  const joinQueue = async () => {
+    setJoining(true);
+    setError('');
+    try {
+      let vid = vehicleId;
+      if (!vid) {
+        const list = await vehicleApi.list();
+        vid = (list.find((v) => v.primaryVehicle) || list[0])?.id;
+        if (!vid) throw new Error('Add your vehicle first (Vehicles tab).');
+      }
+      setMyQueue(await queueApi.join({ vehicleId: vid, stationId: Number(id) }));
+    } catch (e) {
+      setError(e.response ? parseError(e).message : e.message);
+    } finally {
+      setJoining(false);
+    }
+  };
+
+  const openBooking = () => router.push({
+    pathname: '/book', params: { stationId: id, ...(vehicleId ? { vehicleId } : {}), ...(chargerId ? { chargerId } : {}) },
+  });
 
   useEffect(() => {
     stationApi.get(id, lat, lng, vehicleId)
@@ -96,6 +134,10 @@ export default function StationDetails() {
   }
 
   const s = data.summary;
+  // chargers this car can use (all of them when no vehicle was picked)
+  const mine = data.chargers.filter((c) => c.compatible !== false).map((c) => c.id);
+  const noneFreeForMe = !!live && s.status === 'OPERATIONAL' && mine.length > 0
+    && !live.chargers.some((x) => mine.includes(x.chargerId) && x.state === 'FREE');
   const a = AVAILABILITY[s.availability];
   const compat = s.compatibility ? COMPATIBILITY[s.compatibility] : null;
 
@@ -139,7 +181,11 @@ export default function StationDetails() {
       </View>
 
       <View style={{ marginTop: 20 }}>
-        <SectionLabel>{vehicleId ? 'Chargers — pick one to check' : 'Chargers'}</SectionLabel>
+        <SectionLabel right={live ? (
+          <Text style={{ color: colors.successText, fontSize: 11, fontWeight: '700' }}>
+            ● LIVE · {live.freeNow}/{live.totalChargers} free{live.queueLength ? ` · ${live.queueLength} in queue` : ''} · {timeOf(live.checkedAt)}
+          </Text>
+        ) : null}>{vehicleId ? 'Chargers — pick one' : 'Chargers'}</SectionLabel>
         {data.chargers.map((c) => {
           const selected = vehicleId && chargerId === c.id;
           return (
@@ -158,9 +204,19 @@ export default function StationDetails() {
                 <Text style={{ color: colors.textSoft, width: 46 }}>{c.label}</Text>
                 <Text style={{ color: colors.brand, fontWeight: '700', width: 72 }}>{CONNECTOR_LABEL[c.connectorType]}</Text>
                 <Text style={{ color: colors.text }}>{Number(c.powerKw)} kW</Text>
-                <Text style={{ color: CHARGER_STATUS[c.status].color, fontSize: 12, fontWeight: '700', marginLeft: 'auto' }}>
-                  {CHARGER_STATUS[c.status].label}
-                </Text>
+                {(() => {
+                  const lv = live?.chargers.find((x) => x.chargerId === c.id);
+                  const st = lv ? LIVE_STATE[lv.state] : CHARGER_STATUS[c.status];
+                  return (
+                    <View style={{ marginLeft: 'auto', alignItems: 'flex-end' }}>
+                      <Text style={{ color: st.color, fontSize: 12, fontWeight: '700' }}>{st.label}</Text>
+                      {lv?.busyUntil ? <Text style={{ color: colors.faint, fontSize: 10 }}>until {timeOf(lv.busyUntil)}</Text> : null}
+                      {lv?.state === 'FREE' && lv.nextBookingAt ? (
+                        <Text style={{ color: colors.faint, fontSize: 10 }}>booked from {timeOf(lv.nextBookingAt)}</Text>
+                      ) : null}
+                    </View>
+                  );
+                })()}
               </View>
               <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4, marginLeft: vehicleId ? 28 : 0 }}>
                 {c.priceLabel || `${formatPkr(c.pricePerKwh)}/kWh`}
@@ -211,14 +267,28 @@ export default function StationDetails() {
         </View>
       </View>
 
+      {myQueue && myQueue.stationId === Number(id) ? (
+        <View style={{ marginTop: 18 }}>
+          <QueueCard entry={myQueue} onChange={() => queueApi.mine().then(setMyQueue).catch(() => {})} />
+        </View>
+      ) : isDriver && noneFreeForMe ? (
+        <View style={{ marginTop: 18, padding: 14, borderRadius: 14, backgroundColor: colors.amberSoft, borderWidth: 1, borderColor: '#f8dc8b' }}>
+          <Text style={{ color: colors.amberLight, fontWeight: '800' }}>No charger that fits is free right now</Text>
+          <Text style={{ color: colors.amberLight, fontSize: 13, marginTop: 2 }}>
+            Join the virtual queue — you'll see your position and wait time, and get an alert when it's your turn.
+          </Text>
+          <Button title={`Join virtual queue${live?.queueLength ? ` (${live.queueLength} waiting)` : ''}`} icon="people"
+            loading={joining} onPress={joinQueue} style={{ marginTop: 10 }} />
+        </View>
+      ) : null}
+
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 24 }}>
         <Button title="Directions" icon="navigate" variant="secondary" onPress={() => Linking.openURL(directionsUrl(s))} style={{ flex: 1 }} />
-        {vehicleId ? (
-          check && check.verdict !== 'BLOCKED'
-            ? <Button title="Book slot · soon" disabled style={{ flex: 1 }} />
-            : <Button title="Check & book" icon="shield-checkmark" loading={checking} onPress={() => runCheck()} style={{ flex: 1 }} />
+        {!isDriver ? null : vehicleId && !check ? (
+          <Button title="Check & book" icon="shield-checkmark" loading={checking} onPress={() => runCheck()} style={{ flex: 1 }} />
         ) : (
-          <Button title="Book a slot" disabled style={{ flex: 1 }} />
+          <Button title="Book a slot" icon="calendar" disabled={check?.verdict === 'BLOCKED' || s.status !== 'OPERATIONAL'}
+            onPress={openBooking} style={{ flex: 1 }} />
         )}
       </View>
     </Screen>

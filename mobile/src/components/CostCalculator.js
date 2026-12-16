@@ -10,7 +10,7 @@ import { Alert, Badge, Chip } from './ui';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 /** − 30 % + control. */
-function Stepper({ label, value, onChange, min, max, color }) {
+export function Stepper({ label, value, onChange, min, max, color }) {
   const btn = (icon, delta) => (
     <Pressable onPress={() => onChange(clamp(value + delta, min, max))} hitSlop={6}
       style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: colors.borderStrong,
@@ -31,7 +31,7 @@ function Stepper({ label, value, onChange, min, max, color }) {
 }
 
 /** Battery bar: solid = current charge, light green = what this session adds. */
-function BatteryBar({ current, target }) {
+export function BatteryBar({ current, target }) {
   return (
     <View style={{ marginTop: 14 }}>
       <View style={{ height: 14, borderRadius: 7, backgroundColor: colors.slateSoft, overflow: 'hidden', flexDirection: 'row' }}>

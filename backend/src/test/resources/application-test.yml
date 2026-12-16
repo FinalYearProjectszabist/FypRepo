@@ -6,3 +6,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+
+app:
+  booking:
+    # Tests call BookingJobs.runAll() themselves with a controlled clock
+    scheduler-enabled: false

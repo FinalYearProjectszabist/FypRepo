@@ -172,6 +172,7 @@ const ALERT = {
   error: { bg: colors.redSoft, border: '#f5c2bf', color: colors.redLight, icon: 'alert-circle' },
   success: { bg: colors.successSoft, border: '#bfe5cb', color: colors.successText, icon: 'checkmark-circle' },
   info: { bg: colors.skySoft, border: '#bfe3cf', color: '#065f3e', icon: 'information-circle' },
+  warning: { bg: colors.amberSoft, border: '#f8dc8b', color: colors.amberLight, icon: 'warning' },
 };
 
 export function Alert({ type = 'error', children }) {

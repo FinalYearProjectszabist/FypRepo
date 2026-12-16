@@ -23,6 +23,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon('home'), href: isAdmin ? null : undefined }} />
       <Tabs.Screen name="users" options={{ title: 'Users', tabBarIcon: icon('people'), href: isAdmin ? undefined : null }} />
       <Tabs.Screen name="stations" options={{ title: 'Find Chargers', tabBarIcon: icon('map') }} />
+      <Tabs.Screen name="bookings" options={{ title: 'Bookings', tabBarIcon: icon('calendar'), href: isDriver ? undefined : null }} />
       <Tabs.Screen name="vehicles" options={{ title: 'Vehicles', tabBarIcon: icon('car-sport'), href: isDriver ? undefined : null }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('person-circle') }} />
     </Tabs>

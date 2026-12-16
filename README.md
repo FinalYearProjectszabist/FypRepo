@@ -185,6 +185,50 @@ Response: `batteryKwh`, `peak`, har charger ka `{energyKwh, minutes, peakMinutes
 
 **Naye columns:** `chargers.pricing_model`, `chargers.price_per_minute`, `chargers.session_price`, `stations.peak_start`, `stations.peak_end`, `stations.peak_multiplier` (Hibernate khud bana deta hai, `ddl-auto: update`).
 
+## Module 5 — Booking and Queue ✅
+
+Mobile app (EV Driver): station details → **Book a slot** / **Join virtual queue**; naya **Bookings** tab; Home pe "Next booking" card.
+
+| Feature (proposal) | Kahan hai |
+|---|---|
+| **Time Slot Booking** | `book` screen: din (aaj + 6 din), charger, 30-min grid ke start times, har slot ki price (☀ = peak). Slot ki lambai Cost Calculator ke time se aati hai (15 min pe round up). Double booking `SELECT … FOR UPDATE` (charger row lock) se rukti hai |
+| **Real Time Availability Check** | Station details mein har charger ka **LIVE** status (Free now / In use until 03:09 / Booked soon / Overstaying / Held for queue), har 15 second refresh |
+| **Virtual Queue Position and Wait Time** | Koi fitting charger free na ho to "Join virtual queue" → position (#1), log aage, andaazan wait aur start time. Charger free hote hi pehle driver ko **10 minute** ke liye offer ("It's your turn!" → Book it now); na le to agle ko |
+| **Booking Confirmation and Reminder** | Reference code (EV-XXXXXX), confirmation email + in-app alert; slot se **30 min pehle reminder** |
+| **Overstay Detection Alert** | Slot khatam aur gaari abhi bhi lagi hai → warning; **10 min** grace ke baad overstay alert (driver ko, agle booked driver ko "charger may be delayed", aur station owner ko). App mein laal banner + minutes |
+| **Cancel and Reschedule** | Cancel: start se 30 min pehle tak free, us ke baad "late cancellation". Reschedule: max 2 dafa, din/time/charger badal sakte ho |
+
+### Booking rules (`booking/BookingRules.java`)
+| Rule | Value |
+|---|---|
+| Kitne din aage | 7 |
+| Ek driver ki upcoming bookings | max 3; ek waqt mein ek hi booking |
+| Check-in | start se 10 min pehle khulta hai |
+| No-show | start ke 15 min baad tak check-in nahi → slot release (agar charger pichle driver ke overstay se blocked ho to release nahi hota) |
+| Walk-in (station ne charger "In use" mark kiya, booking nahi) | 30 min busy maana jata hai |
+
+**Check-in / Finish:** asal charger hardware abhi nahi hai, is liye driver app se "I'm here — start charging" aur "Finish charging & unplug" dabata hai (charger `OCCUPIED` / `AVAILABLE` ho jata hai).
+
+**Scheduler:** `BookingScheduler` har minute reminders, no-shows, overstay aur queue offers check karta hai. Emails `MailService` se jati hain (`app.mail.enabled=false` ho to console mein print).
+
+**Wait time ka hisaab:** har fitting charger kab free hoga (bookings + chal rahi session), phir aage waale har driver apni session ki lambai ke liye sab se pehle free hone wala charger le leta hai → aap ki baari ka waqt.
+
+### API
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/api/availability/stations/{id}` — live state har charger | any |
+| GET | `/api/bookings/slots?vehicleId&stationId&date?&chargerId?&currentPercent?&targetPercent?&rescheduleBookingId?` | DRIVER |
+| POST | `/api/bookings` `{vehicleId, stationId, chargerId, startAt "2026-10-16T17:00", currentPercent?, targetPercent?}` | DRIVER |
+| GET | `/api/bookings` (upcoming + past), `/api/bookings/{id}` | DRIVER |
+| POST | `/api/bookings/{id}/cancel` `{reason?}` · `/check-in` · `/finish` | DRIVER |
+| PUT | `/api/bookings/{id}/reschedule` `{startAt, chargerId?}` | DRIVER |
+| POST / GET / DELETE | `/api/queue` `{vehicleId, stationId}` · `/api/queue/me` · `/api/queue/{id}` | DRIVER |
+| GET / POST | `/api/notifications` · `/api/notifications/read-all` | any |
+
+Error codes (409): `SLOT_TAKEN`, `OVERLAP`, `TOO_MANY_BOOKINGS`, `RESCHEDULE_LIMIT`, `TOO_EARLY`, `CHARGER_BUSY`, `CHARGER_FREE` (queue ki zaroorat nahi, seedha book karo), `ALREADY_QUEUED`.
+
+**Naye tables:** `bookings`, `queue_entries`, `notifications` (Hibernate khud bana deta hai).
+
 ---
 
 ## Windows pe chalana (VS Code)
@@ -238,7 +282,7 @@ cd backend
 .\mvnw.cmd test
 ```
 Integration tests in-memory H2 DB pe chalte hain (PostgreSQL ki zaroorat nahi): signup → verify → login →
-vehicles → MFA → password reset → lockout → role access; station search ke saare filters/sorts (`StationSearchIntegrationTest`), compatibility rules (`CompatibilityRulesTest`) aur auto-filter + pre-booking check (`CompatibilityIntegrationTest`).
+vehicles → MFA → password reset → lockout → role access; station search ke saare filters/sorts (`StationSearchIntegrationTest`), compatibility rules (`CompatibilityRulesTest`) aur auto-filter + pre-booking check (`CompatibilityIntegrationTest`). Cost calculator (`CostCalculatorTest`, `CostIntegrationTest`) aur booking + queue + reminders + overstay (`BookingIntegrationTest`, test clock aage badha ke).
 
 ---
 
@@ -300,7 +344,6 @@ Errors hamesha is shape mein aate hain:
 ```
 
 ## Next modules
-- **Booking & Queue (cost):** booking pe price dikhane ke liye `CostCalculator.estimate(vehicle, charger, station, current, target, startTime)` call karo.
-- **Booking & Queue:** booking create karne se pehle `CompatibilityService.preBookingCheck(...)` call karo; `BLOCKED` pe reject.
+- **Charger Marketplace / Owner:** owner ko alerts `NotificationService.notify(...)` se bhejo; owner ki station ki bookings `BookingRepository` se.
 - **Owner Management:** `Station.owner` (User, STATION_OWNER) already hai — owners ke liye create/edit API banao.
 - Naya controller `/api/...` ke under banao; `@AuthenticationPrincipal AuthUser me` se current user mil jayega.
