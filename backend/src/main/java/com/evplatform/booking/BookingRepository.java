@@ -37,6 +37,19 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     boolean existsByReference(String reference);
 
+    // ---------- Module 6 — host views ----------
+
+    List<Booking> findByStationOwnerId(Long ownerId);
+
+    @EntityGraph(attributePaths = {"user", "charger"})
+    List<Booking> findByStationIdAndStartAtLessThanAndEndAtGreaterThanOrderByStartAtAsc(Long stationId,
+            LocalDateTime to, LocalDateTime from);
+
+    List<Booking> findByStationIdAndStatusInAndEndAtGreaterThan(Long stationId, Collection<BookingStatus> statuses,
+            LocalDateTime after);
+
+    boolean existsByChargerId(Long chargerId);
+
     // ---- scheduler ----
     @EntityGraph(attributePaths = {"station", "charger", "vehicle", "user"})
     List<Booking> findByStatusAndReminderSentAtIsNullAndStartAtBetween(BookingStatus status, LocalDateTime from,

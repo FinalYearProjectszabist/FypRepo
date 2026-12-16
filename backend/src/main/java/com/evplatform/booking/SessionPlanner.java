@@ -42,14 +42,14 @@ final class SessionPlanner {
 
     /** Open for the whole session (checked every 15 minutes and at the last minute)? */
     static boolean openThroughout(Station s, LocalDateTime start, LocalDateTime end) {
-        if (s.isOpen24Hours()) {
+        if (s.isOpen24Hours() && !s.usesCalendar() && s.getBlockedDates().isEmpty()) {
             return true;
         }
         for (LocalDateTime t = start; t.isBefore(end); t = t.plusMinutes(15)) {
-            if (!s.isOpenAt(t.toLocalTime())) {
+            if (!s.isOpenAt(t)) {
                 return false;
             }
         }
-        return s.isOpenAt(end.minusMinutes(1).toLocalTime());
+        return s.isOpenAt(end.minusMinutes(1));
     }
 }

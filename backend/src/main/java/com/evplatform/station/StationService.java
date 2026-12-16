@@ -1,5 +1,7 @@
 package com.evplatform.station;
 
+import com.evplatform.marketplace.HostProfileRepository;
+import com.evplatform.station.dto.StationDtos.HostBrief;
 import com.evplatform.common.ApiException;
 import com.evplatform.compatibility.ChargerMatch;
 import com.evplatform.compatibility.CompatibilityLevel;
@@ -18,6 +20,7 @@ import com.evplatform.vehicle.VehicleRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Collection;
 import java.util.Comparator;
@@ -45,17 +48,20 @@ public class StationService {
     private static final int DEFAULT_LIMIT = 100;
 
     private final StationRepository stations;
+    private final HostProfileRepository hosts;
     private final VehicleRepository vehicles;
     private final Clock clock;
 
-    public StationService(StationRepository stations, VehicleRepository vehicles, Clock clock) {
+    public StationService(StationRepository stations, VehicleRepository vehicles, HostProfileRepository hosts,
+                          Clock clock) {
         this.stations = stations;
+        this.hosts = hosts;
         this.vehicles = vehicles;
         this.clock = clock;
     }
 
     /** Everything summarize() needs besides the station. */
-    private record Ctx(Set<ConnectorType> connectors, LocalTime now, Double lat, Double lng, Vehicle vehicle,
+    private record Ctx(Set<ConnectorType> connectors, LocalDateTime now, Double lat, Double lng, Vehicle vehicle,
                        boolean hideIncompatible) {}
 
     /** The signed-in user's vehicle, or null. Other users' vehicles are "not found". */
@@ -81,13 +87,14 @@ public class StationService {
                         p.lng() - GeoUtils.lngDelta(radius, p.lat()), p.lng() + GeoUtils.lngDelta(radius, p.lat()))
                 : stations.findAllWithDetails();
 
-        LocalTime now = LocalTime.now(clock);
+        LocalDateTime now = LocalDateTime.now(clock);
         Set<ConnectorType> connectors = toSet(p.connectors(), ConnectorType.class);
         Set<StationStatus> statuses = toSet(p.statuses(), StationStatus.class);
         Set<Facility> facilities = toSet(p.facilities(), Facility.class);
         String q = p.q() == null || p.q().isBlank() ? null : p.q().trim().toLowerCase(Locale.ROOT);
 
         List<StationSummary> results = candidates.stream()
+                .filter(Station::isVisibleToDrivers)
                 .filter(s -> p.category() == null || s.getCategory() == p.category())
                 .filter(s -> p.city() == null || p.city().isBlank() || s.getCity().equalsIgnoreCase(p.city().trim()))
                 .filter(s -> q == null || matchesText(s, q))
@@ -115,14 +122,18 @@ public class StationService {
 
     public StationDetail get(Long id, Double lat, Double lng, Long vehicleId, Long userId) {
         Vehicle vehicle = vehicleOf(userId, vehicleId);
-        Station s = stations.findWithDetailsById(id).orElseThrow(() -> ApiException.notFound("Station not found"));
-        LocalTime now = LocalTime.now(clock);
+        Station s = stations.findWithDetailsById(id)
+                .filter(st -> st.isVisibleToDrivers() || (st.getOwner() != null && st.getOwner().getId().equals(userId)))
+                .orElseThrow(() -> ApiException.notFound("Station not found"));
+        LocalDateTime now = LocalDateTime.now(clock);
         StationSummary summary = summarize(s, new Ctx(Set.of(), now, lat, lng, vehicle, false));
         List<ChargerResponse> chargers = s.getChargers().stream()
                 .map(c -> vehicle == null ? ChargerResponse.from(c) : ChargerResponse.from(c, CompatibilityRules.match(vehicle, c)))
                 .toList();
+        HostBrief host = s.getOwner() == null ? null
+                : hosts.findByUserId(s.getOwner().getId()).map(HostBrief::from).orElse(null);
         return new StationDetail(summary, s.getDescription(), chargers, VehicleBrief.from(vehicle),
-                PeakPricing.of(s, now));
+                PeakPricing.of(s, now.toLocalTime()), host, s.getVerificationStatus(), s.isListed());
     }
 
     public FilterOptions filterOptions() {
@@ -139,7 +150,7 @@ public class StationService {
      */
     private StationSummary summarize(Station s, Ctx ctx) {
         Set<ConnectorType> connectors = ctx.connectors();
-        LocalTime now = ctx.now();
+        LocalDateTime now = ctx.now();
         Double lat = ctx.lat();
         Double lng = ctx.lng();
         Vehicle vehicle = ctx.vehicle();
@@ -194,7 +205,7 @@ public class StationService {
                 matching.stream().map(Charger::getPricePerKwh).min(Comparator.naturalOrder()).orElse(BigDecimal.ZERO),
                 s.getFacilities().isEmpty() ? EnumSet.noneOf(Facility.class) : EnumSet.copyOf(s.getFacilities()),
                 s.isOpen24Hours(), s.getOpensAt(), s.getClosesAt(), open,
-                level, compatibleCount, effectiveMax);
+                level, compatibleCount, effectiveMax, s.badge(), s.hoursOn(now.toLocalDate()));
     }
 
     /** Speed used for power filter/sort: what the selected car can actually take, else the charger maximum. */

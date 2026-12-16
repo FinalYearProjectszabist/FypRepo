@@ -38,6 +38,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/compatibility/**").hasRole("DRIVER")
                         .requestMatchers("/api/cost/**").hasRole("DRIVER")
                         .requestMatchers("/api/bookings/**", "/api/queue/**").hasRole("DRIVER")
+                        .requestMatchers("/api/host/**").hasRole("STATION_OWNER")
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((req, res, e) ->

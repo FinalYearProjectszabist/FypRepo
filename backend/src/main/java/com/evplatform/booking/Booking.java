@@ -91,6 +91,9 @@ public class Booking {
     /** Minutes over the slot when the session was finished. */
     private Integer overstayMinutes;
 
+    /** Stars the driver gave after the session (Module 6 — Rating System); null = not rated yet. */
+    private Integer reviewStars;
+
     @Version
     private long version;
 
@@ -151,6 +154,9 @@ public class Booking {
     public void setOverstayWarnedAt(LocalDateTime overstayWarnedAt) { this.overstayWarnedAt = overstayWarnedAt; }
     public LocalDateTime getOverstayAlertedAt() { return overstayAlertedAt; }
     public void setOverstayAlertedAt(LocalDateTime overstayAlertedAt) { this.overstayAlertedAt = overstayAlertedAt; }
+    public Integer getReviewStars() { return reviewStars; }
+    public void setReviewStars(Integer reviewStars) { this.reviewStars = reviewStars; }
+
     public Integer getOverstayMinutes() { return overstayMinutes; }
     public void setOverstayMinutes(Integer overstayMinutes) { this.overstayMinutes = overstayMinutes; }
 }

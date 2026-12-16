@@ -20,12 +20,18 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import com.evplatform.marketplace.VerificationStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
+import org.hibernate.annotations.BatchSize;
 
 /**
  * A charging location (public station, business or home charger).
@@ -98,6 +104,29 @@ public class Station {
     @OrderBy("id")
     private Set<Charger> chargers = new LinkedHashSet<>();
 
+    /**
+     * Weekly opening windows set by a host (Module 6). When empty the simple opensAt/closesAt/open24Hours
+     * hours are used (seeded and older stations).
+     */
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "station_weekly_hours", joinColumns = @JoinColumn(name = "station_id"))
+    @BatchSize(size = 50)
+    private Set<WeeklyHours> weeklyHours = new LinkedHashSet<>();
+
+    /** Days the host closed the charger. */
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "station_blocked_dates", joinColumns = @JoinColumn(name = "station_id"))
+    @BatchSize(size = 50)
+    private Set<BlockedDate> blockedDates = new LinkedHashSet<>();
+
+    /** Host paused the listing (hidden from drivers). Null in older rows = listed. */
+    private Boolean listed;
+
+    /** Listing verification (Module 6). Null in older rows / platform stations = verified. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private VerificationStatus verificationStatus;
+
     /** Station owner; null for platform-listed public stations. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
@@ -121,6 +150,52 @@ public class Station {
     public void addCharger(Charger charger) {
         charger.setStation(this);
         chargers.add(charger);
+    }
+
+    /** Open at this date and time: host calendar (weekly windows + blocked days), else the simple hours. */
+    public boolean isOpenAt(LocalDateTime dt) {
+        if (blockedDates.stream().anyMatch(b -> b.getDate().equals(dt.toLocalDate()))) {
+            return false;
+        }
+        if (!weeklyHours.isEmpty()) {
+            return weeklyHours.stream().anyMatch(w -> w.covers(dt.getDayOfWeek(), dt.toLocalTime()));
+        }
+        return isOpenAt(dt.toLocalTime());
+    }
+
+    public boolean usesCalendar() {
+        return !weeklyHours.isEmpty();
+    }
+
+    /** Opening hours on a date, e.g. "08:00–22:00", "Closed", "Open 24 hours". */
+    public String hoursOn(LocalDate date) {
+        if (blockedDates.stream().anyMatch(b -> b.getDate().equals(date))) {
+            return "Closed";
+        }
+        if (weeklyHours.isEmpty()) {
+            if (open24Hours) return "Open 24 hours";
+            if (opensAt == null || closesAt == null) return null;
+            return opensAt + "–" + closesAt;
+        }
+        String hours = weeklyHours.stream().filter(w -> w.getDay() == date.getDayOfWeek())
+                .sorted(Comparator.comparing(WeeklyHours::getOpensAt))
+                .map(w -> w.getOpensAt().equals(LocalTime.MIDNIGHT) && w.getClosesAt().equals(LocalTime.of(23, 59))
+                        ? "Open 24 hours" : w.getOpensAt() + "–" + (w.getClosesAt().equals(LocalTime.of(23, 59)) ? "24:00" : w.getClosesAt()))
+                .collect(Collectors.joining(", "));
+        return hours.isEmpty() ? "Closed" : hours;
+    }
+
+    /** Shown to drivers and bookable: listed and verified (platform stations always are). */
+    public boolean isVisibleToDrivers() {
+        return !Boolean.FALSE.equals(listed)
+                && (verificationStatus == null || verificationStatus == VerificationStatus.VERIFIED);
+    }
+
+    /** Text of the Verification Badge, or null when not verified. */
+    public String badge() {
+        if (verificationStatus != null && verificationStatus != VerificationStatus.VERIFIED) return null;
+        if (owner == null) return "Platform verified";
+        return category == StationCategory.BUSINESS ? "Verified business" : category == StationCategory.HOME ? "Verified host" : "Verified";
     }
 
     /** True when the station is open at the given local (Pakistan) time. Handles past-midnight hours. */
@@ -148,6 +223,15 @@ public class Station {
         }
         return !time.isBefore(peakStart) || time.isBefore(peakEnd);
     }
+
+    public Set<WeeklyHours> getWeeklyHours() { return weeklyHours; }
+    public Set<BlockedDate> getBlockedDates() { return blockedDates; }
+    public boolean isListed() { return !Boolean.FALSE.equals(listed); }
+    public void setListed(boolean listed) { this.listed = listed; }
+    public VerificationStatus getVerificationStatus() {
+        return verificationStatus == null ? VerificationStatus.VERIFIED : verificationStatus;
+    }
+    public void setVerificationStatus(VerificationStatus verificationStatus) { this.verificationStatus = verificationStatus; }
 
     public Long getId() { return id; }
 

@@ -44,6 +44,7 @@ public class CostService {
     public EstimateResponse estimate(Long userId, EstimateRequest req) {
         Vehicle v = stationService.vehicleOf(userId, req.vehicleId());
         Station s = stations.findWithDetailsById(req.stationId())
+                .filter(Station::isVisibleToDrivers)
                 .orElseThrow(() -> ApiException.notFound("Station not found"));
 
         int current = req.currentPercent() != null ? req.currentPercent() : v.getCurrentBatteryPercent();

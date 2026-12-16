@@ -4,6 +4,10 @@ import com.evplatform.compatibility.ChargerMatch;
 import com.evplatform.compatibility.CompatibilityLevel;
 import com.evplatform.compatibility.CompatibilityRules;
 import com.evplatform.cost.CostCalculator;
+import com.evplatform.marketplace.BusinessType;
+import com.evplatform.marketplace.HostProfile;
+import com.evplatform.marketplace.HostType;
+import com.evplatform.marketplace.VerificationStatus;
 import com.evplatform.station.Availability;
 import com.evplatform.station.Charger;
 import com.evplatform.station.ChargerStatus;
@@ -106,7 +110,11 @@ public final class StationDtos {
             /** Chargers at the station that fit the car (null without a vehicle). */
             Integer compatibleChargers,
             /** Fastest speed the selected car can actually charge at here (null without a vehicle). */
-            BigDecimal effectiveMaxPowerKw) {}
+            BigDecimal effectiveMaxPowerKw,
+            /** Verification Badge text (Module 6), e.g. "Verified host"; null when not verified. */
+            String badge,
+            /** Today's opening hours from the host calendar, e.g. "08:00–22:00" or "Closed". */
+            String hoursToday) {}
 
     public record ChargerResponse(Long id, String label, ConnectorType connectorType, BigDecimal powerKw,
                                   BigDecimal pricePerKwh, ChargerStatus status,
@@ -140,7 +148,19 @@ public final class StationDtos {
     public record StationDetail(StationSummary summary, String description, List<ChargerResponse> chargers,
                                 VehicleBrief vehicle,
                                 /** Peak-hour pricing window, or null when the station charges one rate all day. */
-                                PeakPricing peak) {}
+                                PeakPricing peak,
+                                /** Who hosts the charger (Module 6); null for platform stations. */
+                                HostBrief host,
+                                VerificationStatus verificationStatus, boolean listed) {}
+
+    public record HostBrief(String displayName, HostType hostType, BusinessType businessType, boolean verified,
+                            String about, int memberSinceYear) {
+        public static HostBrief from(HostProfile h) {
+            return new HostBrief(h.getDisplayName(), h.getHostType(), h.getBusinessType(),
+                    h.getStatus() == VerificationStatus.VERIFIED, h.getAbout(),
+                    h.getSubmittedAt() == null ? 0 : h.getSubmittedAt().atZone(java.time.ZoneOffset.UTC).getYear());
+        }
+    }
 
     public record PeakPricing(LocalTime start, LocalTime end, BigDecimal multiplier, boolean peakNow) {
         public static PeakPricing of(Station s, LocalTime now) {

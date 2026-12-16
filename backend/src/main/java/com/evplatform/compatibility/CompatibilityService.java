@@ -21,6 +21,7 @@ import com.evplatform.vehicle.Vehicle;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -69,6 +70,7 @@ public class CompatibilityService {
     public PreBookingResult preBookingCheck(Long userId, PreBookingRequest req) {
         Vehicle v = stationService.vehicleOf(userId, req.vehicleId());
         Station s = stations.findWithDetailsById(req.stationId())
+                .filter(Station::isVisibleToDrivers)
                 .orElseThrow(() -> ApiException.notFound("Station not found"));
         if ((req.lat() == null) != (req.lng() == null)) {
             throw ApiException.badRequest("Send both lat and lng, or neither");
@@ -110,14 +112,14 @@ public class CompatibilityService {
         }
 
         // 2. Station status & hours
-        LocalTime now = LocalTime.now(clock);
+        LocalDateTime now = LocalDateTime.now(clock);
         if (s.getStatus() != StationStatus.OPERATIONAL) {
             checks.add(new Check("STATION_STATUS", Severity.BLOCKER,
                     s.getName() + " is " + (s.getStatus() == StationStatus.MAINTENANCE ? "under maintenance" : "offline")
                             + " — chargers can't be booked right now."));
         } else if (!s.isOpenAt(now)) {
             checks.add(new Check("OPENING_HOURS", Severity.WARNING,
-                    "The station is closed now" + (s.getOpensAt() != null ? " (opens at " + s.getOpensAt() + ")" : "")
+                    "The station is closed now (today: " + s.hoursOn(now.toLocalDate()) + ")"
                             + ". Book a slot inside opening hours."));
         }
 

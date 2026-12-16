@@ -20,4 +20,6 @@ public interface QueueRepository extends JpaRepository<QueueEntry, Long> {
 
     @EntityGraph(attributePaths = {"station"})
     List<QueueEntry> findByStatus(QueueStatus status);
+
+    boolean existsByOfferedChargerId(Long chargerId);
 }

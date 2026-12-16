@@ -96,7 +96,9 @@ public final class BookingDtos {
             /** Cancelling after this is a late cancellation; lateCancelNow = it is already past that. */
             LocalDateTime freeCancelUntil, boolean lateCancelNow,
             /** Live overstay while charging, or the final figure after finishing. */
-            int overstayMinutes, boolean overstaying) {}
+            int overstayMinutes, boolean overstaying,
+            /** Rating System (Module 6): can rate now / stars already given. */
+            boolean canReview, Integer reviewStars) {}
 
     public record BookingList(List<BookingResponse> upcoming, List<BookingResponse> past) {}
 

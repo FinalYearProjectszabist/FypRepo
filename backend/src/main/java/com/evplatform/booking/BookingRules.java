@@ -37,4 +37,7 @@ public final class BookingRules {
         int m = Math.max(ROUND_TO, ((minutes + ROUND_TO - 1) / ROUND_TO) * ROUND_TO);
         return Math.min(m, MAX_SESSION);
     }
+
+    /** Days after a completed session in which the driver can rate it (Module 6). */
+    public static final int REVIEW_WINDOW_DAYS = 14;
 }

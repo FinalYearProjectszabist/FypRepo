@@ -10,5 +10,10 @@ public enum NotificationType {
     OVERSTAY_ALERT,
     CHARGER_DELAYED,
     QUEUE_TURN,
-    QUEUE_EXPIRED
+    QUEUE_EXPIRED,
+    // Module 6 — Charger Marketplace
+    HOST_VERIFIED,
+    HOST_REJECTED,
+    HOST_NEW_BOOKING,
+    NEW_REVIEW
 }

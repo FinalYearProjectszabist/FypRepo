@@ -65,6 +65,7 @@ public class QueueService {
         User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("User not found"));
         Vehicle v = stationService.vehicleOf(userId, req.vehicleId());
         Station s = stations.findWithDetailsById(req.stationId())
+                .filter(Station::isVisibleToDrivers)
                 .orElseThrow(() -> ApiException.notFound("Station not found"));
         queue.findFirstByUserIdAndStatusIn(userId, ACTIVE).ifPresent(e -> {
             throw new ApiException(HttpStatus.CONFLICT, "ALREADY_QUEUED",

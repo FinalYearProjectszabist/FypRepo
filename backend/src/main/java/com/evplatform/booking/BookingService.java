@@ -174,6 +174,10 @@ public class BookingService {
                         + " the slot is released. Free cancellation until "
                         + TIME.format(start.minusMinutes(BookingRules.FREE_CANCEL_BEFORE)) + ".",
                 b.getId());
+        if (s.getOwner() != null) {
+            notifications.notify(s.getOwner(), NotificationType.HOST_NEW_BOOKING, "New booking · " + s.getName(),
+                    "A driver booked your charger.\n\n" + summary(b), b.getId());
+        }
         return toResponse(b, now);
     }
 
@@ -345,7 +349,8 @@ public class BookingService {
     }
 
     private Station station(Long id) {
-        return stations.findWithDetailsById(id).orElseThrow(() -> ApiException.notFound("Station not found"));
+        return stations.findWithDetailsById(id).filter(Station::isVisibleToDrivers)
+                .orElseThrow(() -> ApiException.notFound("Station not found"));
     }
 
     private Charger lockCharger(Station s, Long chargerId) {
@@ -407,6 +412,12 @@ public class BookingService {
                 opens, b.getStartAt().plusMinutes(BookingRules.NO_SHOW_AFTER),
                 b.getStartAt().minusMinutes(BookingRules.FREE_CANCEL_BEFORE),
                 confirmed && now.isAfter(b.getStartAt().minusMinutes(BookingRules.FREE_CANCEL_BEFORE)),
-                overstay, charging && now.isAfter(b.getEndAt()));
+                overstay, charging && now.isAfter(b.getEndAt()),
+                canReview(b, now), b.getReviewStars());
+    }
+
+    public static boolean canReview(Booking b, LocalDateTime now) {
+        return b.getStatus() == BookingStatus.COMPLETED && b.getReviewStars() == null && b.getFinishedAt() != null
+                && now.isBefore(b.getFinishedAt().plusDays(BookingRules.REVIEW_WINDOW_DAYS));
     }
 }
