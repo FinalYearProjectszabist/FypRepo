@@ -71,6 +71,17 @@ public class Station {
 
     private LocalTime closesAt;
 
+    /**
+     * Peak-hour window (Module 4 — Peak and Off Peak Pricing), Pakistan local time. Prices are multiplied by
+     * peakMultiplier inside the window. Null = no peak pricing at this station.
+     */
+    private LocalTime peakStart;
+
+    private LocalTime peakEnd;
+
+    @Column(precision = 4, scale = 2)
+    private BigDecimal peakMultiplier;
+
     /** Average rating 0–5 (ratings themselves come with the Charger Marketplace module). */
     @Column(precision = 2, scale = 1)
     private BigDecimal rating = BigDecimal.ZERO;
@@ -123,6 +134,21 @@ public class Station {
         return !time.isBefore(opensAt) || time.isBefore(closesAt);
     }
 
+    public boolean hasPeakPricing() {
+        return peakStart != null && peakEnd != null && peakMultiplier != null && peakMultiplier.compareTo(BigDecimal.ONE) > 0;
+    }
+
+    /** True when the given local time is inside the peak window (handles windows past midnight). */
+    public boolean isPeakAt(LocalTime time) {
+        if (!hasPeakPricing()) {
+            return false;
+        }
+        if (peakStart.isBefore(peakEnd)) {
+            return !time.isBefore(peakStart) && time.isBefore(peakEnd);
+        }
+        return !time.isBefore(peakStart) || time.isBefore(peakEnd);
+    }
+
     public Long getId() { return id; }
 
     public String getName() { return name; }
@@ -157,6 +183,15 @@ public class Station {
 
     public LocalTime getClosesAt() { return closesAt; }
     public void setClosesAt(LocalTime closesAt) { this.closesAt = closesAt; }
+
+    public LocalTime getPeakStart() { return peakStart; }
+    public void setPeakStart(LocalTime peakStart) { this.peakStart = peakStart; }
+
+    public LocalTime getPeakEnd() { return peakEnd; }
+    public void setPeakEnd(LocalTime peakEnd) { this.peakEnd = peakEnd; }
+
+    public BigDecimal getPeakMultiplier() { return peakMultiplier; }
+    public void setPeakMultiplier(BigDecimal peakMultiplier) { this.peakMultiplier = peakMultiplier; }
 
     public BigDecimal getRating() { return rating; }
     public void setRating(BigDecimal rating) { this.rating = rating; }

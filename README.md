@@ -143,6 +143,48 @@ Doosre user ki vehicle id bhejo to `404` (ownership check).
 
 **Naye columns:** `vehicles.max_ac_power_kw`, `vehicles.max_dc_power_kw`, table `vehicle_extra_connectors` (Hibernate khud bana deta hai).
 
+## Module 4 — Cost Calculator ✅
+
+Mobile app → **Find Chargers → koi station kholo → "Cost calculator" card** (sirf EV Driver). Vehicle Find Chargers se aati hai; warna card mein apni gaari chun lo.
+
+| Feature (proposal) | Kahan hai |
+|---|---|
+| **Current Battery and Target Battery Input** | Card mein − / + (5% steps) aur battery bar. Default: gaari ka saved battery % → 80% (80% se upar ho to 100%) |
+| **Required kWh Auto Calculation** | battery kWh × (target − current)% → "Required energy". Charger ko is se zyada dena padta hai (losses): DC ÷ 0.92, AC ÷ 0.88 |
+| **Multi Pricing Model Per kWh Per Min Fixed** | `Charger.pricingModel`: `PER_KWH` (energy × rate), `PER_MINUTE` (minutes × rate), `FIXED` (har session ka ek price) |
+| **Peak and Off Peak Pricing** | `Station.peakStart/peakEnd/peakMultiplier`. Session ko minute-by-minute chala ke sirf peak waale minutes pe multiplier lagta hai (raat 12 ke paar waali window bhi chalti hai) |
+| **Pre Charge Cost Preview** | Har charger: time, kWh, price, Cheapest / Fastest badge, "Peak +Rs ..." badge; start time chips (Now / Peak / After peak / Morning); **"Start at 22:00 and save Rs ..."** tip |
+
+### Hisaab (formula) — `cost/CostCalculator.java`
+1. Speed = Compatibility Engine ka `effectivePowerKw` (charger aur gaari mein jo kam ho).
+2. DC: 80% tak speed × 0.85, **80% ke baad × 0.35** (battery protect karne ke liye DC slow ho jata hai). AC: × 0.95.
+3. Har minute: kitni kWh gayi, wo minute peak mein tha ya nahi.
+4. Price: PER_KWH = off-peak kWh × rate + peak kWh × rate × multiplier; PER_MINUTE = isi tarah minutes pe; FIXED = session price.
+5. Rupay poore round (Rs 2,474), kWh 2 decimals.
+
+Example: BYD Atto 3 (60.48 kWh), 30% → 80%, Blue Area Bay 4 (Type 2, Rs 72/kWh, AC 7 kW): 30.24 kWh battery mein, 34.36 kWh charger se, 5 h 11 min. 17:00 se shuru → peak surcharge +Rs 598, total Rs 3,073; 22:00 se → Rs 2,474.
+
+### Seed pricing (`station/PricingDefaults.java`)
+Sirf khaali fields bharta hai — purani database pe bhi chalta hai, aur jo price aap khud set karo wo overwrite nahi hoti.
+
+| Station | Pricing | Peak |
+|---|---|---|
+| Public stations | per kWh | 17:00–22:00 × 1.25 |
+| Business stations | per kWh | 18:00–23:00 × 1.15 |
+| Home chargers | per kWh | nahi |
+| F-7 Markaz Café Charge, Packages Mall EV Bay, Shahrah-e-Faisal Business Tower | AC chargers **per minute** (Rs 12 / 14 / 10) | business |
+| Serene Gym & Spa Charging, E-11 Home Charger (Ahmed) | **fixed** (Rs 900 / 1,200 per session) | — |
+
+### API
+| Method | Path | Auth |
+|---|---|---|
+| POST | `/api/cost/estimate` `{vehicleId, stationId, chargerId?, currentPercent?, targetPercent?, startTime? "HH:mm"}` | DRIVER |
+| GET | `/api/stations/{id}` — ab har charger mein `pricingModel`, `priceLabel` aur station pe `peak {start, end, multiplier, peakNow}` | any |
+
+Response: `batteryKwh`, `peak`, har charger ka `{energyKwh, minutes, peakMinutes, cost, peakSurcharge, compatible, note}`, `cheapestChargerId`, `fastestChargerId`, `offPeakTip {startTime, cost, savings}`. Target ≤ current ya ghalat time → `400`; doosre ki vehicle → `404`.
+
+**Naye columns:** `chargers.pricing_model`, `chargers.price_per_minute`, `chargers.session_price`, `stations.peak_start`, `stations.peak_end`, `stations.peak_multiplier` (Hibernate khud bana deta hai, `ddl-auto: update`).
+
 ---
 
 ## Windows pe chalana (VS Code)
@@ -258,7 +300,7 @@ Errors hamesha is shape mein aate hain:
 ```
 
 ## Next modules
-- **Cost Calculator:** `Charger.pricePerKwh` + `Vehicle.batteryCapacityKwh` / `currentBatteryPercent`; speed ke liye `ChargerMatch.effectivePowerKw` use karo (gaari ki limit already lagi hui hai).
+- **Booking & Queue (cost):** booking pe price dikhane ke liye `CostCalculator.estimate(vehicle, charger, station, current, target, startTime)` call karo.
 - **Booking & Queue:** booking create karne se pehle `CompatibilityService.preBookingCheck(...)` call karo; `BLOCKED` pe reject.
 - **Owner Management:** `Station.owner` (User, STATION_OWNER) already hai — owners ke liye create/edit API banao.
 - Naya controller `/api/...` ke under banao; `@AuthenticationPrincipal AuthUser me` se current user mil jayega.

@@ -6,6 +6,7 @@ import com.evplatform.compatibility.CompatibilityLevel;
 import com.evplatform.compatibility.CompatibilityRules;
 import com.evplatform.station.dto.StationDtos.ChargerResponse;
 import com.evplatform.station.dto.StationDtos.FilterOptions;
+import com.evplatform.station.dto.StationDtos.PeakPricing;
 import com.evplatform.station.dto.StationDtos.SearchParams;
 import com.evplatform.station.dto.StationDtos.SearchResponse;
 import com.evplatform.station.dto.StationDtos.StationDetail;
@@ -115,11 +116,13 @@ public class StationService {
     public StationDetail get(Long id, Double lat, Double lng, Long vehicleId, Long userId) {
         Vehicle vehicle = vehicleOf(userId, vehicleId);
         Station s = stations.findWithDetailsById(id).orElseThrow(() -> ApiException.notFound("Station not found"));
-        StationSummary summary = summarize(s, new Ctx(Set.of(), LocalTime.now(clock), lat, lng, vehicle, false));
+        LocalTime now = LocalTime.now(clock);
+        StationSummary summary = summarize(s, new Ctx(Set.of(), now, lat, lng, vehicle, false));
         List<ChargerResponse> chargers = s.getChargers().stream()
                 .map(c -> vehicle == null ? ChargerResponse.from(c) : ChargerResponse.from(c, CompatibilityRules.match(vehicle, c)))
                 .toList();
-        return new StationDetail(summary, s.getDescription(), chargers, VehicleBrief.from(vehicle));
+        return new StationDetail(summary, s.getDescription(), chargers, VehicleBrief.from(vehicle),
+                PeakPricing.of(s, now));
     }
 
     public FilterOptions filterOptions() {

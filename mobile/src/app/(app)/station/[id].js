@@ -2,12 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
+import CostCalculator from '../../../components/CostCalculator';
 import { Alert, Badge, Button, Card, Loading, Screen, SectionLabel, Stars } from '../../../components/ui';
+import { useAuth } from '../../../context/AuthContext';
 import { parseError } from '../../../lib/api';
 import { compatibilityApi, stationApi } from '../../../lib/endpoints';
 import {
   AVAILABILITY, CATEGORY_LABEL, CHARGER_STATUS, COMPATIBILITY, CONNECTOR_LABEL, directionsUrl, distanceLabel,
-  FACILITY_LABEL, formatPkr, hoursLabel, SEVERITY, VERDICT,
+  FACILITY_LABEL, formatPkr, hhmm, hoursLabel, SEVERITY, VERDICT,
 } from '../../../lib/stations';
 import { colors } from '../../../lib/theme';
 
@@ -47,6 +49,8 @@ function PreBookingResult({ result, onPick }) {
 
 export default function StationDetails() {
   const params = useLocalSearchParams();
+  const { user } = useAuth();
+  const isDriver = user?.role === 'DRIVER';
   const id = params.id;
   const lat = num(params.lat);
   const lng = num(params.lng);
@@ -159,7 +163,7 @@ export default function StationDetails() {
                 </Text>
               </View>
               <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4, marginLeft: vehicleId ? 28 : 0 }}>
-                {formatPkr(c.pricePerKwh)}/kWh
+                {c.priceLabel || `${formatPkr(c.pricePerKwh)}/kWh`}
               </Text>
               {c.compatible !== null && c.compatible !== undefined ? (
                 <Text style={{ color: c.compatible ? colors.successText : colors.redLight, fontSize: 12, marginTop: 4, marginLeft: vehicleId ? 28 : 0 }}>
@@ -175,6 +179,18 @@ export default function StationDetails() {
           </Text>
         ) : null}
       </View>
+
+      {data.peak ? (
+        <Text style={{ color: data.peak.peakNow ? colors.amberLight : colors.muted, fontSize: 12, marginTop: 2 }}>
+          Peak hours {hhmm(data.peak.start)}–{hhmm(data.peak.end)} · prices ×{Number(data.peak.multiplier)}
+          {data.peak.peakNow ? ' · peak now' : ''}
+        </Text>
+      ) : null}
+
+      {isDriver ? (
+        <CostCalculator stationId={id} vehicleId={vehicleId} peak={data.peak}
+          selectedChargerId={vehicleId ? chargerId : null} onPickCharger={vehicleId ? pick : undefined} />
+      ) : null}
 
       <Alert>{error}</Alert>
       {check ? <PreBookingResult result={check} onPick={pick} /> : null}

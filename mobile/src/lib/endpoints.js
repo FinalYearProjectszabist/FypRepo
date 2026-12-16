@@ -59,3 +59,8 @@ export const compatibilityApi = {
   vehicle: (vehicleId) => api.get(`/compatibility/vehicles/${vehicleId}`).then((r) => r.data),
   preBookingCheck: (body) => api.post('/compatibility/pre-booking-check', body).then((r) => r.data),
 };
+
+/** Module 4 — Cost Calculator (drivers only). */
+export const costApi = {
+  estimate: (body, signal) => api.post('/cost/estimate', body, { signal }).then((r) => r.data),
+};

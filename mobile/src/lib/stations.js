@@ -111,3 +111,20 @@ export function directionsUrl(s) {
 }
 
 export const formatPkr = (v) => `Rs ${Math.round(Number(v)).toLocaleString('en-US')}`;
+
+export const PRICING_MODEL = {
+  PER_KWH: { label: 'Per kWh', icon: 'flash-outline' },
+  PER_MINUTE: { label: 'Per minute', icon: 'time-outline' },
+  FIXED: { label: 'Fixed price', icon: 'pricetag-outline' },
+};
+
+/** "18:00:00" → "18:00" */
+export const hhmm = (t) => (t ? String(t).slice(0, 5) : '');
+
+/** 75 → "1 h 15 min" */
+export function durationLabel(minutes) {
+  const m = Math.round(Number(minutes) || 0);
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  return m % 60 ? `${h} h ${m % 60} min` : `${h} h`;
+}

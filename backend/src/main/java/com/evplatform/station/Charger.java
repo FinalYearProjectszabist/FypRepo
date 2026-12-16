@@ -39,9 +39,25 @@ public class Charger {
     @Column(nullable = false, precision = 6, scale = 1)
     private BigDecimal powerKw;
 
-    /** Price in PKR per kWh. */
+    /**
+     * Price in PKR per kWh. For PER_MINUTE / FIXED chargers this is the per-kWh equivalent, used only to
+     * compare and filter stations by price (Module 2).
+     */
     @Column(nullable = false, precision = 8, scale = 2)
     private BigDecimal pricePerKwh;
+
+    /** Billing model (Module 4). Null in databases created before Module 4 = PER_KWH. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private PricingModel pricingModel;
+
+    /** PKR per minute, for PER_MINUTE chargers. */
+    @Column(precision = 8, scale = 2)
+    private BigDecimal pricePerMinute;
+
+    /** Flat PKR per session, for FIXED chargers. */
+    @Column(precision = 8, scale = 2)
+    private BigDecimal sessionPrice;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -74,6 +90,21 @@ public class Charger {
 
     public BigDecimal getPricePerKwh() { return pricePerKwh; }
     public void setPricePerKwh(BigDecimal pricePerKwh) { this.pricePerKwh = pricePerKwh; }
+
+    /** Billing model; falls back to per-kWh when unset or when the model's rate is missing. */
+    public PricingModel getPricingModel() {
+        if (pricingModel == PricingModel.PER_MINUTE && pricePerMinute != null) return pricingModel;
+        if (pricingModel == PricingModel.FIXED && sessionPrice != null) return pricingModel;
+        return PricingModel.PER_KWH;
+    }
+    public boolean hasPricingModel() { return pricingModel != null; }
+    public void setPricingModel(PricingModel pricingModel) { this.pricingModel = pricingModel; }
+
+    public BigDecimal getPricePerMinute() { return pricePerMinute; }
+    public void setPricePerMinute(BigDecimal pricePerMinute) { this.pricePerMinute = pricePerMinute; }
+
+    public BigDecimal getSessionPrice() { return sessionPrice; }
+    public void setSessionPrice(BigDecimal sessionPrice) { this.sessionPrice = sessionPrice; }
 
     public ChargerStatus getStatus() { return status; }
     public void setStatus(ChargerStatus status) { this.status = status; }

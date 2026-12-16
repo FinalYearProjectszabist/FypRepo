@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/vehicles/**").hasRole("DRIVER")
                         .requestMatchers("/api/compatibility/**").hasRole("DRIVER")
+                        .requestMatchers("/api/cost/**").hasRole("DRIVER")
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((req, res, e) ->

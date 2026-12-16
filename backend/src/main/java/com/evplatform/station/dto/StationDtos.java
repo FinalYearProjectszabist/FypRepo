@@ -3,11 +3,14 @@ package com.evplatform.station.dto;
 import com.evplatform.compatibility.ChargerMatch;
 import com.evplatform.compatibility.CompatibilityLevel;
 import com.evplatform.compatibility.CompatibilityRules;
+import com.evplatform.cost.CostCalculator;
 import com.evplatform.station.Availability;
 import com.evplatform.station.Charger;
 import com.evplatform.station.ChargerStatus;
 import com.evplatform.station.Facility;
+import com.evplatform.station.PricingModel;
 import com.evplatform.station.SortOption;
+import com.evplatform.station.Station;
 import com.evplatform.station.StationCategory;
 import com.evplatform.station.StationStatus;
 import com.evplatform.vehicle.ConnectorType;
@@ -109,15 +112,19 @@ public final class StationDtos {
                                   BigDecimal pricePerKwh, ChargerStatus status,
                                   /* Compatibility Engine fields — null without a vehicle */
                                   Boolean compatible, ChargerMatch.MatchType matchType, BigDecimal effectivePowerKw,
-                                  String compatibilityNote) {
+                                  String compatibilityNote,
+                                  /* Cost Calculator (Module 4) */
+                                  PricingModel pricingModel, String priceLabel) {
         public static ChargerResponse from(Charger c) {
             return new ChargerResponse(c.getId(), c.getLabel(), c.getConnectorType(), c.getPowerKw(),
-                    c.getPricePerKwh(), c.getStatus(), null, null, null, null);
+                    c.getPricePerKwh(), c.getStatus(), null, null, null, null,
+                    c.getPricingModel(), CostCalculator.priceLabel(c));
         }
 
         public static ChargerResponse from(Charger c, ChargerMatch m) {
             return new ChargerResponse(c.getId(), c.getLabel(), c.getConnectorType(), c.getPowerKw(),
-                    c.getPricePerKwh(), c.getStatus(), m.compatible(), m.via(), m.effectivePowerKw(), m.note());
+                    c.getPricePerKwh(), c.getStatus(), m.compatible(), m.via(), m.effectivePowerKw(), m.note(),
+                    c.getPricingModel(), CostCalculator.priceLabel(c));
         }
     }
 
@@ -131,7 +138,17 @@ public final class StationDtos {
     }
 
     public record StationDetail(StationSummary summary, String description, List<ChargerResponse> chargers,
-                                VehicleBrief vehicle) {}
+                                VehicleBrief vehicle,
+                                /** Peak-hour pricing window, or null when the station charges one rate all day. */
+                                PeakPricing peak) {}
+
+    public record PeakPricing(LocalTime start, LocalTime end, BigDecimal multiplier, boolean peakNow) {
+        public static PeakPricing of(Station s, LocalTime now) {
+            return s.hasPeakPricing()
+                    ? new PeakPricing(s.getPeakStart(), s.getPeakEnd(), s.getPeakMultiplier(), s.isPeakAt(now))
+                    : null;
+        }
+    }
 
     public record SearchResponse(
             List<StationSummary> results,
