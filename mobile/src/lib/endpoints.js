@@ -91,3 +91,33 @@ export const notificationApi = {
   list: () => api.get('/notifications').then((r) => r.data),
   readAll: () => api.post('/notifications/read-all'),
 };
+
+/** Module 6 — Charger Marketplace (station owners). */
+export const hostApi = {
+  profile: () => api.get('/host/profile').then((r) => r.data),
+  saveProfile: (body) => api.put('/host/profile', body).then((r) => r.data),
+  listings: () => api.get('/host/listings').then((r) => r.data),
+  listing: (id) => api.get(`/host/listings/${id}`).then((r) => r.data),
+  create: (body) => api.post('/host/listings', body).then((r) => r.data),
+  update: (id, body) => api.put(`/host/listings/${id}`, body).then((r) => r.data),
+  setListed: (id, listed) => api.patch(`/host/listings/${id}/listed`, { listed }).then((r) => r.data),
+  remove: (id) => api.delete(`/host/listings/${id}`),
+  calendar: (id, month) => api.get(`/host/listings/${id}/calendar`, { params: { month } }).then((r) => r.data),
+  setHours: (id, windows) => api.put(`/host/listings/${id}/hours`, { windows }).then((r) => r.data),
+  block: (id, date, reason) => api.post(`/host/listings/${id}/blocked`, { date, reason }).then((r) => r.data),
+  unblock: (id, date) => api.delete(`/host/listings/${id}/blocked/${date}`).then((r) => r.data),
+  reviews: () => api.get('/host/reviews').then((r) => r.data),
+  reply: (id, reply) => api.post(`/host/reviews/${id}/reply`, { reply }).then((r) => r.data),
+};
+
+/** Module 6 — Rating System + admin verification. */
+export const reviewApi = {
+  forStation: (stationId) => api.get(`/stations/${stationId}/reviews`).then((r) => r.data),
+  create: (bookingId, body) => api.post(`/bookings/${bookingId}/review`, body).then((r) => r.data),
+};
+
+export const adminHostApi = {
+  list: (status) => api.get('/admin/hosts', { params: status ? { status } : {} }).then((r) => r.data),
+  verify: (id) => api.post(`/admin/hosts/${id}/verify`).then((r) => r.data),
+  reject: (id, note) => api.post(`/admin/hosts/${id}/reject`, { note }).then((r) => r.data),
+};

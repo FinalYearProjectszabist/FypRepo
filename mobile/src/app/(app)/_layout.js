@@ -25,6 +25,10 @@ export default function AppLayout() {
       <Stack.Screen name="book" options={{ title: 'Book a slot' }} />
       <Stack.Screen name="booking/[id]" options={{ title: 'Booking' }} />
       <Stack.Screen name="vehicle-form" options={{ title: 'Vehicle' }} />
+      <Stack.Screen name="host-profile" options={{ title: 'Host registration' }} />
+      <Stack.Screen name="listing-form" options={{ title: 'Listing' }} />
+      <Stack.Screen name="listing/[id]" options={{ title: 'Calendar & listing' }} />
+      <Stack.Screen name="host-reviews" options={{ title: 'Ratings & reviews' }} />
       <Stack.Screen name="security" options={{ title: 'Two-step verification' }} />
     </Stack>
   );

@@ -14,7 +14,7 @@ FypRepo/
 └── frontend/   React web app         (http://localhost:5173)
 ```
 
-> **Mobile app:** panel ke kehne pe driver app ab React Native (Expo) mein bhi hai — Module 1, 2, 3 sab.
+> **Mobile app:** panel ke kehne pe driver app ab React Native (Expo) mein bhi hai — Module 1–6 sab (Module 6 mein station owner aur admin screens bhi).
 > Chalane ka tareeqa: [`mobile/README.md`](mobile/README.md).
 
 ---
@@ -231,6 +231,45 @@ Error codes (409): `SLOT_TAKEN`, `OVERLAP`, `TOO_MANY_BOOKINGS`, `RESCHEDULE_LIM
 
 ---
 
+## Module 6 — Charger Marketplace ✅
+
+Mobile app: **Station Owner** ko naya **My Chargers** tab, **Admin** ko **Verify** tab. Drivers ko station details pe badge, host card aur ratings; completed booking pe star rating.
+
+| Feature (proposal) | Kahan hai |
+|---|---|
+| **Business Partner Registration** | My Chargers → *Register as host*: **Home owner** (CNIC zaroori) ya **Business partner** (business type + NTN / SECP no.). CNIC aur phone DB mein encrypted (AES-GCM); host ko CNIC masked dikhta hai `61101-*******-1` |
+| **Home Owner Charger Listing** | *List a charger*: naam, description, address, location (*Use my location* / city chip / lat-lng), facilities, chargers (home: max 2, sirf AC Type 2, ≤ 22 kW; business: max 10). Edit, Pause/Resume, Delete (booking history ho to delete nahi — pause karo) |
+| **Home Charger Pricing Set** | Har charger ka model: per kWh (Rs 20–200), per minute (Rs 1–50) ya fixed per session (Rs 100–5000) + optional peak hours (× 1.0–2.0). Form mein live "≈ Rs 72/kWh" — drivers isi se compare / filter karte hain |
+| **Home Charger Availability Calendar** | Listing → *Calendar*: har din ke 1–3 opening windows (presets: *Every day 8–22*, *24 hours*, *Evenings + weekends*, *Business hours*), month view (open / closed / blocked / bookings ke dots), din tap karo → us din ki bookings ya **Block this day** (reason ke sath). Jis din booking ho wo block nahi hota. Search, slots, booking aur "Open now" sab is calendar ko follow karte hain |
+| **Verification Badge** | Admin → Verify tab: pending hosts (poora CNIC / NTN), **Verify** ya **Reject** (reason). Verify → saari listings live + badge **Verified host** / **Verified business**; reject → listings hidden, host ko reason dikhta hai, details theek karke dobara bhej sakta hai. Verified identity (type, CNIC, NTN) lock ho jati hai |
+| **Rating System** | Completed booking pe 1–5 stars + comment (14 din ke andar, ek booking = ek rating). Station rating running average se update; station page pe average, 5→1 distribution, latest reviews ("verified booking"). Host *Reviews* se reply karta hai — reply driver ko station page pe dikhta hai |
+
+**Visibility rule:** listing drivers ko sirf tab dikhti hai jab host **verified** ho aur listing **listed** (paused nahi). Hidden listing search / booking / queue / cost mein nahi aati; owner khud "Driver view" se preview dekh sakta hai.
+
+**Alerts (in-app + email):** host ko `HOST_VERIFIED`, `HOST_REJECTED`, `HOST_NEW_BOOKING` (driver ne book kiya), `NEW_REVIEW`. My Chargers tab mein Alerts list + stats (upcoming bookings, sessions, kamai, average rating).
+
+### API
+| Method | Path | Auth |
+|---|---|---|
+| GET / PUT | `/api/host/profile` `{hostType, displayName, businessType?, registrationNumber?, cnic?, contactPhone, address, city, about?}` | STATION_OWNER |
+| GET / POST | `/api/host/listings` · `{name, description?, address, city, latitude, longitude, facilities[], chargers:[{id?, label, connectorType, powerKw, pricingModel, price, status?}], peakStart?, peakEnd?, peakMultiplier?}` | STATION_OWNER |
+| GET / PUT / DELETE | `/api/host/listings/{id}` · PATCH `/api/host/listings/{id}/listed` `{listed}` | STATION_OWNER |
+| GET | `/api/host/listings/{id}/calendar?month=2026-12` | STATION_OWNER |
+| PUT | `/api/host/listings/{id}/hours` `{windows:[{day:"MONDAY", opensAt:"18:00", closesAt:"23:59"}]}` (23:59 = raat 12) | STATION_OWNER |
+| POST / DELETE | `/api/host/listings/{id}/blocked` `{date, reason?}` · `/api/host/listings/{id}/blocked/{date}` | STATION_OWNER |
+| GET · POST | `/api/host/reviews` · `/api/host/reviews/{id}/reply` `{reply}` | STATION_OWNER |
+| POST | `/api/bookings/{id}/review` `{stars, comment?}` | DRIVER |
+| GET | `/api/stations/{id}/reviews` | any |
+| GET · POST | `/api/admin/hosts?status=PENDING` · `/api/admin/hosts/{id}/verify` · `/api/admin/hosts/{id}/reject` `{note}` | ADMIN |
+
+Error codes: `PROFILE_REQUIRED`, `CNIC_REQUIRED`, `REGISTRATION_REQUIRED`, `VERIFIED_LOCKED`, `HOME_CHARGER_LIMIT`, `PRICE_OUT_OF_RANGE`, `DUPLICATE_LABEL`, `PEAK_INCOMPLETE`, `OVERLAPPING_WINDOWS`, `BOOKINGS_ON_DATE` (409), `CHARGER_HAS_BOOKINGS` (409), `HAS_BOOKINGS` (409), `NOT_COMPLETED`, `ALREADY_REVIEWED` (409), `REVIEW_WINDOW_CLOSED`.
+
+**Naye tables:** `host_profiles`, `reviews`, `station_weekly_hours`, `station_blocked_dates` (+ `stations.listed`, `stations.verification_status`, `bookings.review_stars`). Purane seeded stations "Platform verified" maane jate hain aur pehle ki tarah simple hours use karte hain.
+
+**Demo ka tareeqa:** (1) owner account se signup → My Chargers → Register as host → List a charger; (2) admin (`admin@evplatform.local`) → Verify tab → Verify; (3) driver → Find Chargers mein listing badge ke sath → book → check-in → finish → rate; (4) owner → Reviews → Reply.
+
+---
+
 ## Windows pe chalana (VS Code)
 
 ### 1. Database banao (pgAdmin 4 ya psql)
@@ -344,6 +383,5 @@ Errors hamesha is shape mein aate hain:
 ```
 
 ## Next modules
-- **Charger Marketplace / Owner:** owner ko alerts `NotificationService.notify(...)` se bhejo; owner ki station ki bookings `BookingRepository` se.
-- **Owner Management:** `Station.owner` (User, STATION_OWNER) already hai — owners ke liye create/edit API banao.
+- **Slot Optimizer:** AI demand prediction ke liye `bookings` table (station, charger, start/end, status) history hai; recommendation scoring mein `Station.rating` (Module 6), price (`CostCalculator`) aur free slots (`AvailabilityService`) use karo.
 - Naya controller `/api/...` ke under banao; `@AuthenticationPrincipal AuthUser me` se current user mil jayega.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import CostCalculator from '../../../components/CostCalculator';
 import QueueCard from '../../../components/QueueCard';
+import ReviewsSection from '../../../components/ReviewsSection';
 import { Alert, Badge, Button, Card, Loading, Screen, SectionLabel, Stars } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { parseError } from '../../../lib/api';
@@ -147,15 +148,43 @@ export default function StationDetails() {
         <Badge label={a.label} color={a.text} bg={a.bg} />
         <Badge label={CATEGORY_LABEL[s.category]} />
         {s.status !== 'OPERATIONAL' ? <Badge label={s.status} color={colors.redLight} bg={colors.redSoft} /> : null}
+        {s.badge ? <Badge label={s.badge} icon="shield-checkmark" color={colors.successText} bg={colors.successSoft} /> : null}
       </View>
+      {data.verificationStatus !== 'VERIFIED' || !data.listed ? (
+        <View style={{ marginTop: 10 }}>
+          <Alert type="warning">
+            {data.verificationStatus !== 'VERIFIED' ? 'Preview — drivers will see this listing once you are verified.'
+              : 'Paused — drivers can’t see this listing right now.'}
+          </Alert>
+        </View>
+      ) : null}
       <Text style={{ color: colors.text, fontSize: 24, fontWeight: '800', marginTop: 10 }}>{s.name}</Text>
       <Text style={{ color: colors.muted, marginTop: 2 }}>{s.address}, {s.city}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
         <Stars value={Number(s.rating)} size={16} />
         <Text style={{ color: colors.text, fontWeight: '700' }}>{Number(s.rating).toFixed(1)}</Text>
-        <Text style={{ color: colors.faint }}>{s.reviewCount} reviews</Text>
+        <Text style={{ color: colors.faint }}>{s.reviewCount} {s.reviewCount === 1 ? 'review' : 'reviews'}</Text>
       </View>
       {data.description ? <Text style={{ color: colors.textSoft, marginTop: 10, lineHeight: 20 }}>{data.description}</Text> : null}
+
+      {data.host ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, padding: 12, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border }}>
+          <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name={data.host.hostType === 'BUSINESS' ? 'storefront' : 'home'} size={20} color={colors.brand} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>
+              {data.host.hostType === 'BUSINESS' ? 'BUSINESS PARTNER' : 'HOSTED BY'}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Text style={{ color: colors.text, fontWeight: '800' }}>{data.host.displayName}</Text>
+              {data.host.verified ? <Ionicons name="shield-checkmark" size={14} color={colors.successText} /> : null}
+            </View>
+            {data.host.about ? <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={2}>{data.host.about}</Text> : null}
+          </View>
+          {data.host.memberSinceYear ? <Text style={{ color: colors.faint, fontSize: 11 }}>Since {data.host.memberSinceYear}</Text> : null}
+        </View>
+      ) : null}
 
       {compat ? (
         <View style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: compat.bg }}>
@@ -201,7 +230,7 @@ export default function StationDetails() {
                   <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={18}
                     color={selected ? colors.brand : colors.faint} />
                 ) : null}
-                <Text style={{ color: colors.textSoft, width: 46 }}>{c.label}</Text>
+                <Text style={{ color: colors.textSoft, minWidth: 46, maxWidth: 100 }} numberOfLines={1}>{c.label}</Text>
                 <Text style={{ color: colors.brand, fontWeight: '700', width: 72 }}>{CONNECTOR_LABEL[c.connectorType]}</Text>
                 <Text style={{ color: colors.text }}>{Number(c.powerKw)} kW</Text>
                 {(() => {
@@ -254,7 +283,7 @@ export default function StationDetails() {
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 18 }}>
         <View style={{ flex: 1 }}>
           <SectionLabel>Opening hours</SectionLabel>
-          <Text style={{ color: colors.textSoft }}>{hoursLabel(s)}</Text>
+          <Text style={{ color: colors.textSoft }}>Today: {s.hoursToday || hoursLabel(s)}</Text>
           <Text style={{ color: s.openNow ? colors.successText : colors.faint, fontWeight: '700', fontSize: 12, marginTop: 2 }}>
             {s.openNow ? 'Open now' : 'Closed now'}
           </Text>
@@ -281,6 +310,8 @@ export default function StationDetails() {
             loading={joining} onPress={joinQueue} style={{ marginTop: 10 }} />
         </View>
       ) : null}
+
+      <ReviewsSection stationId={id} />
 
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 24 }}>
         <Button title="Directions" icon="navigate" variant="secondary" onPress={() => Linking.openURL(directionsUrl(s))} style={{ flex: 1 }} />

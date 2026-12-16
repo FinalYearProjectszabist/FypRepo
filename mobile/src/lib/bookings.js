@@ -51,6 +51,10 @@ export const NOTIFICATION_ICON = {
   CHARGER_DELAYED: ['hourglass', colors.amberLight],
   QUEUE_TURN: ['notifications', colors.successText],
   QUEUE_EXPIRED: ['timer-outline', colors.muted],
+  HOST_VERIFIED: ['shield-checkmark', colors.successText],
+  HOST_REJECTED: ['close-circle', colors.redLight],
+  HOST_NEW_BOOKING: ['calendar', colors.brand],
+  NEW_REVIEW: ['star', '#f59e0b'],
 };
 
 /** Yes/No dialog that works on phones and on the web build. */

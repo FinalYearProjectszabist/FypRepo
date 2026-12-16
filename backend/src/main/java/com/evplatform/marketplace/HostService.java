@@ -65,17 +65,18 @@ public class HostService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "REGISTRATION_REQUIRED",
                     "Businesses must give their NTN / SECP registration number");
         }
-        if (!business && blank(req.cnic())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "CNIC_REQUIRED", "Home owners must give their CNIC");
-        }
         User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("User not found"));
         HostProfile p = profiles.findByUserId(userId).orElse(null);
         boolean created = p == null;
         if (created) {
             p = new HostProfile(user);
         }
+        // The app only sees the masked CNIC, so an empty CNIC on an edit keeps the saved one.
+        String cnic = !blank(req.cnic()) ? req.cnic().trim() : created ? null : p.getCnic();
+        if (!business && cnic == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CNIC_REQUIRED", "Home owners must give their CNIC");
+        }
         String regNo = business ? req.registrationNumber().trim().toUpperCase() : null;
-        String cnic = blank(req.cnic()) ? null : req.cnic().trim();
         if (!created && p.getStatus() == VerificationStatus.VERIFIED
                 && (p.getHostType() != req.hostType() || !Objects.equals(p.getRegistrationNumber(), regNo)
                     || !Objects.equals(p.getCnic(), cnic))) {

@@ -20,6 +20,12 @@ export default function StationCard({ station: s, onPress }) {
             {s.distanceKm !== null ? <Text style={{ color: colors.accent }}>{'  ·  '}{distanceLabel(s.distanceKm)}</Text> : null}
           </Text>
           <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 3 }} numberOfLines={1}>{s.name}</Text>
+          {s.badge && s.category !== 'PUBLIC' ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
+              <Ionicons name="shield-checkmark" size={12} color={colors.successText} />
+              <Text style={{ color: colors.successText, fontSize: 11, fontWeight: '700' }}>{s.badge}</Text>
+            </View>
+          ) : null}
           <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }} numberOfLines={1}>{s.address}, {s.city}</Text>
         </View>
         <Badge label={a.label} color={a.text} bg={a.bg} />

@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
+import RateBooking from '../../../components/RateBooking';
 import { Alert, Button, Card, Loading, Screen } from '../../../components/ui';
 import { parseError } from '../../../lib/api';
 import { BOOKING_STATUS, confirm, dayOf, slotLabel, timeOf } from '../../../lib/bookings';
@@ -19,7 +20,7 @@ function Row({ icon, label, value }) {
   );
 }
 
-/** Module 5 — one booking: confirmation, check-in / finish, overstay alert, cancel and reschedule. */
+/** Module 5 — one booking: confirmation, check-in / finish, overstay alert, cancel and reschedule (+ Module 6 rating). */
 export default function BookingDetails() {
   const { id, fresh } = useLocalSearchParams();
   const [b, setB] = useState(null);
@@ -108,6 +109,8 @@ export default function BookingDetails() {
           ) : null}
         </View>
       </Card>
+
+      <RateBooking booking={b} onRated={load} />
 
       {b.status === 'CONFIRMED' ? (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: colors.brandSoft }}>

@@ -23,6 +23,8 @@ public class SchemaFixes implements ApplicationRunner {
             "ALTER TABLE verification_codes DROP CONSTRAINT IF EXISTS verification_codes_purpose_check",
             // TOTP secret is no longer used (two-step verification is now by email)
             "ALTER TABLE users DROP COLUMN IF EXISTS mfa_secret",
+            // Module 6 added notification types (HOST_VERIFIED, NEW_REVIEW…); the Module 5 check only knew the old ones
+            "ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_type_check",
     };
 
     private final JdbcTemplate jdbc;

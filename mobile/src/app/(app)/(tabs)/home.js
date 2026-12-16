@@ -49,8 +49,17 @@ export default function Home() {
       ['shield-checkmark-outline', 'Security', () => router.push('/security')],
       ['person-outline', 'My Profile', () => router.navigate('/profile')],
     ]
+    : user.role === 'STATION_OWNER' ? [
+      ['flash-outline', 'My Chargers', () => router.navigate('/host')],
+      ['add-circle-outline', 'List a Charger', () => router.push('/listing-form')],
+      ['storefront-outline', 'Host Details', () => router.push('/host-profile')],
+      ['star-outline', 'Ratings', () => router.push('/host-reviews')],
+      ['map-outline', 'Find Chargers', () => router.navigate('/stations')],
+      ['shield-checkmark-outline', 'Security', () => router.push('/security')],
+    ]
     : [
       ['map-outline', 'Find Chargers', () => router.navigate('/stations')],
+      ['ribbon-outline', 'Verify Hosts', () => router.navigate('/verify')],
       ['shield-checkmark-outline', 'Security', () => router.push('/security')],
       ['person-outline', 'My Profile', () => router.navigate('/profile')],
       ['key-outline', 'Change Password', () => router.navigate('/profile')],

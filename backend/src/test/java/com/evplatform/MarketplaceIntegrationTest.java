@@ -159,7 +159,9 @@ class MarketplaceIntegrationTest {
         assertThat(detail.at("/host/displayName").asText()).isEqualTo("Huzaifa's Garage");
         assertThat(detail.at("/host/verified").asBoolean()).isTrue();
         assertThat(types(call(get("/api/notifications"), host, null, 200))).contains("HOST_VERIFIED");
-        // Verified identity is locked
+        // Editing without re-typing the CNIC keeps it; changing the verified identity is locked
+        assertThat(call(put("/api/host/profile"), host, profile.formatted("").replace("Happy to help", "Glad to help"), 200)
+                .at("/profile/status").asText()).isEqualTo("VERIFIED");
         assertThat(code(call(put("/api/host/profile"), host, profile.formatted(",\"cnic\":\"61101-7654321-1\""), 409)))
                 .isEqualTo("VERIFIED_LOCKED");
 
