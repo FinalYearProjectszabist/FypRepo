@@ -50,12 +50,12 @@ Har fix ke saath likha hai ke woh **kis chapter, kis section aur kaunse paragrap
 ### 1.2 Product Scope, paragraph 1 (cited)
 - **Problem:** cited paragraph ek specific app (ChargePK) ke baare mein hai, jabke rule A1 kehta hai ke yeh generic hona chahiye. Reference [1][2] app websites hain, definition ka source nahi.
 - **Replace with:**
-> In software engineering, scope defines the features a system includes, the features it leaves out and the limits of the work. A clear scope gives every stakeholder the same picture of the final product before development starts. Scope also controls scope creep, where new features keep entering the work without a plan. A written scope supports cost and time estimates, guides design decisions and gives testers a fixed reference for checking the finished system [@sommerville] [@pressman].
+> In software engineering, scope means the features a system has, the features it leaves out and how far the work goes. A clear scope shows everyone the same picture of the final product before the work starts. It also stops new features from slipping in without a plan. A written scope helps the team guess cost and time, make design choices and check the finished system [@sommerville] [@pressman].
 
 ### 1.3 Objectives, paragraph 1 (cited)
 - **Problem:** cited paragraph ek specific app (Sarai) ke baare mein hai.
 - **Replace with:**
-> In software engineering, objectives are clear goals that a team sets before building a system. Good objectives are specific, measurable, achievable, relevant and time-bound. Measurable objectives tell the team when the work is complete. Objectives also guide the use of time and money, help the team track progress and give testers clear targets for checking the finished system. Without clear objectives, a team often builds features that nobody needs [@pmbok].
+> In software engineering, objectives are clear goals that a team sets before building a system. Good objectives are simple, clear and easy to check. A team knows the work is done when each goal is met. Objectives also help the team use time and money well, track progress and test the finished system. Without clear goals, a team often builds features that nobody needs [@pmbok].
 
 ---
 
@@ -64,7 +64,7 @@ Har fix ke saath likha hai ke woh **kis chapter, kis section aur kaunse paragrap
 ### Chapter 2 introduction, paragraph 1 (cited)
 - **Problem:** "These gaps show why the proposed system is needed" product-specific hai, "This chapter" mein "this" hai, aur commas missing hain.
 - **Replace with:**
-> A literature review studies existing work on a problem and identifies what is still missing. A literature review is more than a summary of earlier studies and systems. The review explains what each past work does well, where it falls short and which ideas it offers for new work. Most importantly, the review finds gaps. A gap is a need that current systems do not meet or meet poorly. Gaps give a clear reason for building a new system [@webster-watson] [@kitchenham].
+> A literature review looks at the work that already exists on a problem and finds what is still missing. A literature review is more than a short summary of old studies and systems. The review shows what each past work does well, where it falls short and what ideas it gives for new work. Most of all, the review finds gaps. A gap is a need that current systems do not meet or meet poorly. Gaps give a clear reason to build a new system [@webster-watson] [@kitchenham].
 
 ### Chapter 2 introduction, paragraph 2
 - **Problem:** "this problem" mein "this" hai, aur "reason, for it" mein ghalat comma hai.
@@ -74,19 +74,19 @@ Har fix ke saath likha hai ke woh **kis chapter, kis section aur kaunse paragrap
 ### 2.1 Existing System, paragraph 1 (cited)
 - **Problem:** "This check", "This section" aur "proposed system" sab ek cited paragraph mein hain.
 - **Replace with:**
-> A careful study of existing systems is an important step in building software. The study shows which features and tasks current systems already offer. The study also shows the rules and good practices that the industry follows. At the same time, the study finds the problems in current systems, such as missing parts or parts that do not work well. A team that learns from older systems avoids building the same thing again from zero and gains a strong reason for a new or better system [@sommerville].
+> A careful study of current systems is an important step in building software. The study shows which features current systems already have. It also shows the rules and good habits that the industry follows. At the same time, the study finds problems, such as missing parts or parts that do not work well. A team that learns from older systems does not build the same thing again from zero. The team also gets a strong reason to build a new or better system [@sommerville].
 
 ### 2.1 Existing System, paragraph 2
 - **Problem:** "four current systems" likha hai, jabke review mein **ten** apps hain (rule C).
 - **Replace with:**
-> The section reviews ten existing systems: PlugShare, ChargePK, Sarai, ChargePoint, Zapmap, the Tesla app, Electricx, ChargeMe EV, Electromaps and Google Maps. The systems are well known, widely used and show different approaches to EV charging. Four of the apps focus on Pakistan, and six serve drivers in other countries. Each review lists the main features and limitations of the app. A comparison table and a short gap analysis end the section.
+> The section reviews ten current systems: PlugShare, ChargePK, Sarai, ChargePoint, Zapmap, the Tesla app, Electricx, ChargeMe EV, Electromaps and Google Maps. The systems are well known, widely used and show different ways of charging. Four of the apps work in Pakistan, and six serve drivers in other countries. Each review lists the main features and the limits of the app. A comparison table and a short gap list end the section.
 
 ### 2.1 App review paragraphs: sab ke liye ek rule
 - **Problem:** har cited app paragraph ki aakhri line "The proposed system adds these missing parts [x]" product-specific hai (rule A1). Is ke ilawa grammar ki ghaltiyan hain.
 - **Fix:** neeche har app ka corrected paragraph aur bullets hain. Gap wali baat Table 2.1 ke paragraph mein already maujood hai.
 
 **PlugShare paragraph:**
-> PlugShare is a web and mobile app that helps drivers find electric vehicle chargers. PlugShare works as a community map. Users add stations, upload photos and write check-in reviews. PlugShare covers many countries and many charger types. Drivers filter the map by plug type to find a suitable charger and read comments from other drivers about whether a charger works. PlugShare mainly targets EV owners who travel, and it also lists some home chargers that owners choose to share. The app does well at discovery and community feedback. However, PlugShare offers no booking, no virtual queue, no cost estimate and no tools for station owners [@plugshare].
+> PlugShare is a web and mobile app that helps drivers find electric vehicle chargers. PlugShare works as a community map. Users add stations, upload photos and write check-in reviews. PlugShare covers many countries and many charger types. Drivers filter the map by plug type to find a charger that fits. Drivers also read comments from other drivers about whether a charger works. PlugShare mainly serves EV owners who travel, and it also lists some home chargers that owners share. The app is good at finding chargers and at user reviews. However, PlugShare has no booking, no virtual queue, no cost estimate and no tools for station owners [@plugshare].
 
 PlugShare bullets:
 - Features:
@@ -198,17 +198,17 @@ Google Maps bullets:
 ### 2.3 Problem Statement / Limitations, paragraph 2
 - **Problem:** grammar ki ghaltiyan hain ("This data show", "The system not connect", "team build"). Yeh paragraph "a mobile app is left for future work" bhi kehta hai, jo Chapter 1 se takraata hai. Ek semester likha hai, jabke 12 sprints × 20 din hain.
 - **Replace with:**
-> The proposed system has some limits. The team has two semesters, so the team builds the main features first instead of every small feature. Real charging data is not available for the AI module. The team therefore uses synthetic data, which is sample data made on a computer that looks like real data. The sample data shows how the AI works, but its predictions may not match real life. The system does not connect to real charger machines, so charger status and the queue are managed inside the system. Free map services may also limit detailed route planning. To manage the limits, the team finishes key features first and checks progress after each sprint. The data design allows real charging data and real charger links to replace the sample data later.
+> The proposed system has some limits. The team has two semesters, so the team builds the main features first. Real charging data is not available for the AI module. The team therefore uses sample data that a computer makes to look like real data. The sample data shows how the AI works, but its guesses may not match real life. The system does not connect to real charger machines, so the charger status and the queue run inside the system. Free map services may also limit detailed route planning. To handle the limits, the team finishes the key features first and checks progress after each sprint. Later, real charging data and real charger links can replace the sample data.
 
 ### 2.4 Proposed Solution
 - **Problem:** "website" likha hai. Grammar ki ghaltiyan hain ("The last section show", "go further", "A driver open", "is run"). "This section" mein "this" hai.
 - **Replace with:**
-> Section 2.3 shows the problems in EV charging, and the proposed solution answers each of them. The proposed system is a mobile app that helps people charge electric cars. The app brings three groups together. Drivers want to charge their cars. Station owners run charging stations. Private charger owners have a charger at home or at work and want to share it. Most current apps only show where a station is. The proposed system goes further with a plug match check, a cost estimate, slot booking, a virtual queue, AI suggestions and home charger sharing. A driver opens the app and searches for stations on a map. The driver then checks whether a charger fits the car, books a slot and sees the cost before charging. The AI predicts busy times and suggests a better time to charge. Station owners use the same app to manage chargers, update prices and keep repair records. An administrator runs the platform and handles complaints.
+> Section 2.3 shows the problems in EV charging, and the proposed solution answers each of them. The proposed system is a mobile app that helps people charge electric cars. The app brings three groups together. Drivers want to charge their cars. Station owners run charging stations. Private charger owners have a charger at home or at work and want to share it. Most current apps only show where a station is. The proposed system does more, with a plug check, a cost estimate, slot booking, a virtual queue, AI tips and home charger sharing. A driver opens the app and searches for stations on a map. The driver then checks if a charger fits the car, books a slot and sees the cost before charging. The AI shows busy times and suggests a better time to charge. Station owners use the same app to manage chargers, change prices and keep repair records. An admin runs the platform and handles complaints.
 
 ### 2.5 Software Process Model, paragraph 1 (cited)
 - **Problem:** "Because of this" aur "This section names the model chosen for the proposed system" ek cited paragraph mein hain.
 - **Replace with:**
-> A software process model is a plan that shows how to build software from start to end. Like a house, software needs a plan before work starts, with design first and construction after. The model shows the steps, the work in each step and the order of the work. As a result, team work stays organised and causes less confusion. A good model helps the team plan better, use time and people well, communicate clearly and check progress easily. No single model fits every system, and the choice depends on size, difficulty and how often the requirements change [@pressman].
+> A software process model is a plan that shows how to build software from start to end. Like a house, software needs a plan before the work starts, with design first and building after. The model shows the steps, the work in each step and the order of the work. As a result, team work stays in order and causes less confusion. A good model helps the team plan better, use time and people well, talk clearly and check progress easily. No single model fits every system. The choice depends on size, difficulty and how often the needs change [@pressman].
 
 ### 2.5 Software Process Model, paragraph 2
 - **Replace with:**
@@ -217,7 +217,7 @@ Google Maps bullets:
 ### 2.5.1 Introduction (cited)
 - **Problem:** cited paragraph team aur proposed system ke baare mein hai. "Figure 1.1" ghalat hai, sahi "Figure 2.1" hai. Commas missing hain.
 - **Replace with:**
-> Agile is a process model that builds software in small parts instead of all at once. Each small part is a sprint, and each sprint ends with a working piece of software. An Agile team collects feedback often, changes the plan when needed and works closely together. A typical sprint has five steps: planning, design, development, testing and review. Feedback from each review guides the next sprint, and the cycle repeats until all key features are ready. Software engineering literature recommends Agile when requirements are likely to change. Figure 2.1 shows how work moves between the steps [@zelkowitz].
+> Agile is a process model that builds software in small parts instead of all at once. Each small part is called a sprint, and each sprint ends with a working piece of software. An Agile team gets feedback often, changes the plan when needed and works closely together. A sprint usually has five steps: planning, design, building, testing and review. The feedback from each review helps plan the next sprint, and the cycle repeats until all key features are ready. Software engineering books say Agile works well when the needs change. Figure 2.1 shows how the work moves between the steps [@zelkowitz].
 
 Figure 2.1 ki image PDF mein page par nazar nahi aa rahi. Check kar lein ke image file upload hui hai.
 
@@ -256,7 +256,7 @@ Figure 2.1 ki image PDF mein page par nazar nahi aa rahi. Check kar lein ke imag
 ### Chapter 3 introduction, paragraph 1 (cited)
 - **Problem:** cited paragraph product-specific hai, aur "React" likha hai.
 - **Replace with (cited, generic):**
-> A Software Requirements Specification (SRS) describes what a system does and how well the system performs. An SRS lists the functional requirements, the quality requirements and the constraints of a system in clear and testable statements. Developers use the SRS to build the system, testers use it to write test cases, and clients use it to confirm that the agreed features are present. Standards such as IEEE 830 and ISO/IEC/IEEE 29148 define the structure and qualities of a good SRS [@iso29148].
+> A Software Requirements Specification (SRS) is a document that says what a system does and how well it works. An SRS lists the features, the quality needs and the limits of a system in clear sentences that can be tested. Developers use the SRS to build the system. Testers use the SRS to write test cases. Clients use the SRS to check that the agreed features are there. Standards such as IEEE 830 and ISO/IEC/IEEE 29148 show how to write a good SRS [@iso29148].
 - **Phir yeh non-cited paragraph add karein:**
 > The SRS of the proposed system serves EV drivers, charger hosts, station operators and admins. The SRS covers twelve modules, from account signup to alerts. The system shows only compatible chargers and an estimated price before each booking. The system protects user data with JWT, BCrypt and AES-256 encryption. The team builds the system with React Native, Spring Boot and PostgreSQL.
 
@@ -276,7 +276,7 @@ Figure 2.1 ki image PDF mein page par nazar nahi aa rahi. Check kar lein ke imag
 ### 3.2 Functional Requirements, paragraph 1 (cited)
 - **Problem:** "It describe" ghalat grammar hai, aur cited paragraph product-specific hai.
 - **Replace with (cited, generic):**
-> A functional requirement describes a task that a system must perform. Each functional requirement states what the system does in response to a user action or an event. Good functional requirements are clear, complete, consistent and testable. Each requirement carries a unique number, so developers and testers can trace it to the design and to the test cases. A numbered list of functional requirements therefore forms the base of design, development and testing [@nasa-srs].
+> A functional requirement is a job that a system must do. Each functional requirement says what the system does after a user action or an event. Good requirements are clear, complete and easy to test. Each requirement has its own number, so developers and testers can link it to the design and to the test cases. A numbered list of requirements is the base for design, building and testing [@nasa-srs].
 - **Phir non-cited paragraph:** purana paragraph "The proposed system serves four kinds of users…" yahan rakhein, magar "It describe the jobs…" wali pehli line hata dein aur "website" ko "system" kar dein.
 
 ### Table 3.1 Functional Requirements: nayi table (rule F1, FR ≤ use cases)
@@ -304,7 +304,7 @@ Figure 2.1 ki image PDF mein page par nazar nahi aa rahi. Check kar lein ke imag
 ### 3.3 Non-Functional Requirements, paragraph 1 (cited)
 - **Problem:** "It describe" ghalat hai, aur paragraph product-specific hai.
 - **Replace with (cited, generic):**
-> A non-functional requirement describes how well a system performs its tasks rather than what the tasks are. Non-functional requirements add no new features. Instead, they set rules for performance, reliability, security, usability and other qualities. Clear, measurable non-functional requirements give testers fixed targets and help users trust the system. Quality models such as ISO/IEC 25010 group the requirements into characteristics that a team checks during testing [@iso25010].
+> A non-functional requirement says how well a system does its jobs, not what the jobs are. Non-functional requirements add no new features. Instead, they set rules for speed, safety, ease of use and other qualities. Clear rules with numbers give testers fixed targets and help users trust the system. Quality models such as ISO/IEC 25010 put the needs into groups that a team checks during testing [@iso25010].
 - **Phir non-cited paragraph:**
 > Quality matters a lot for the proposed system. A driver with a low battery needs a fast map and a quick search. The app shows correct charger status and correct prices. The app keeps passwords, phone numbers and CNIC numbers private. Many drivers use the app during travel, so every screen needs a simple layout. The section covers quality attributes, performance, safety and other needs.
 
@@ -336,7 +336,7 @@ Figure 2.1 ki image PDF mein page par nazar nahi aa rahi. Check kar lein ke imag
 ### 3.4 Requirements Gathering Techniques Used, paragraph 1 (cited)
 - **Problem:** "It is the methods" ghalat hai, aur paragraph product-specific hai.
 - **Replace with (cited, generic):**
-> Requirements gathering techniques are the methods a team uses to learn what users really need. The team asks, listens and studies before writing each requirement. The right methods give clear and complete requirements, while poor methods give only half the picture and lead to unused features or missing ones. Common techniques include interviews, surveys, observation, workshops and document analysis. Each technique covers a gap that the others leave, so teams usually combine several of them [@iso29148].
+> Requirements gathering techniques are the methods a team uses to find what users really need. The team asks, listens and studies before writing each requirement. Good methods give clear and complete needs. Poor methods give only half the picture, so the team builds features nobody uses or misses important ones. Common methods are interviews, surveys, watching users, group meetings and document study. Each method covers a gap that the others leave, so teams often use more than one method [@iso29148].
 - **Phir non-cited paragraph:**
 > The proposed system serves four groups in Pakistan. Drivers reach chargers that do not fit or are busy. Charger owners have idle chargers and no place to share them. Station owners track prices and repairs by hand. The team uses three methods to reach the groups: interviews for rich detail from a few people, surveys for quick answers from many people, and document analysis of apps such as PlugShare, Sarai and ChargePK to find their gaps.
 
@@ -347,7 +347,7 @@ Figure 2.1 ki image PDF mein page par nazar nahi aa rahi. Check kar lein ke imag
 ### 3.5 Time Frame, paragraph 1 (cited)
 - **Problem:** cited paragraph product-specific hai.
 - **Replace with (cited, generic):**
-> A time frame lists each task in order with a start date, a duration and a deadline. A clear schedule controls the scope and tracks progress. The schedule also reveals a late task before the delay grows. Good schedules break the work into small, measurable tasks, link dependent tasks and include time for review. Regular comparison of planned and actual progress helps a team correct its course early [@pmi-schedule].
+> A time frame lists each task in order with a start date, a length and a deadline. A clear schedule keeps the work inside the scope and shows progress. The schedule also shows a late task before the delay grows. A good schedule breaks the work into small tasks, links tasks that depend on each other and leaves time for review. When a team compares the plan with real progress, the team can fix problems early [@pmi-schedule].
 - **Non-cited paragraph:** isse Table 3.2 wale paragraph ke saath mila dein:
 > The proposed system follows Agile with twelve sprints of twenty days each. Each sprint builds one module. Phase 1 covers sprints 1 to 6, from signup to the charger marketplace. Phase 2 covers sprints 7 to 12, from the optimizer to the notification center. The supervisor reviews the modules after each phase.
 
@@ -358,12 +358,12 @@ Figure 2.1 ki image PDF mein page par nazar nahi aa rahi. Check kar lein ke imag
 ### Chapter 4 introduction, paragraph 1 (cited)
 - **Problem:** "is document" ghalat hai, aakhri line product-specific hai, aur [21][22] purane [6][15] ki duplicates hain.
 - **Replace with:**
-> A Software Design Specification is a document that specifies how a solution will be built. The specification defines the data that a system stores, the users of the system and the processes that meet the requirements. The specification offers three benefits. Design issues found before coding cost little to fix. Developers share a single source of truth. Each part of the design traces back to a requirement, so the final product stays fully traceable [@sommerville] [@pressman].
+> A Software Design Specification is a document that shows how a solution will be built. The document says what data the system stores, who uses the system and what steps meet the requirements. The document gives three benefits. Problems found in the design before coding are cheap to fix. All developers follow the same document. Each part of the design links back to a requirement, so the team can check every part of the final product [@sommerville] [@pressman].
 
 ### 4.1 Entity-Relationship Diagram, paragraph 1 (cited)
 - **Problem:** grammar bohat kharab hai ("team need", "it tell"). Paragraph product-specific hai, aur tables ki list asli design se match nahi karti.
 - **Replace with (cited, generic):**
-> An entity-relationship diagram (ERD) is a visual model of the data in a system. An ERD shows the entities that the system stores, the attributes of each entity and the relationships between entities. Each relationship also shows its cardinality, such as one-to-many. Designers build the ERD before creating the database, so missing data and wrong links are found early. The ERD then serves as the guide for creating database tables and keys [@chen].
+> An entity-relationship diagram (ERD) is a picture of the data in a system. An ERD shows the things that the system stores, called entities, the details of each entity and the links between them. Each link also shows how many items connect, such as one user with many bookings. Designers draw the ERD before they build the database, so missing data and wrong links are found early. The ERD then guides the team when it creates the tables [@chen].
 - **Non-cited paragraph:**
 > Figure 4.1 shows the complete ERD of the proposed system. The diagram covers 34 tables across the twelve modules, including users, vehicles, stations, chargers, bookings, queue entries, host profiles, reviews, demand forecasts, maintenance schedules, forum posts, disputes and notifications. Developers use the diagram as the guide for the PostgreSQL schema.
 - **Figure:** purani chhoti, na parhi jaane wali image ki jagah `docs/chapter5/erd-complete.png` daalein.
@@ -372,7 +372,7 @@ Figure 2.1 ki image PDF mein page par nazar nahi aa rahi. Check kar lein ke imag
 ### 4.2 Use-Case Diagram, paragraph 1 (cited)
 - **Problem:** "is matters", "is identifies" ghalat hain, aur "EV charging platform" ka zikr hai.
 - **Replace with:**
-> A use case describes a single goal that an actor achieves through a system, such as booking a slot or approving a listing. Use case documentation matters for three reasons. It captures the functional scope from the point of view of the user. It brings out edge cases and exceptions early, before any code exists. It also gives testers a scenario for validating each requirement. A use-case diagram identifies every actor and the use cases that each actor triggers, and a full description follows for each use case [@cockburn].
+> A use case describes one goal that a user reaches through a system, such as booking a slot or approving a listing. Use cases matter for three reasons. They show what the system does from the user's point of view. They bring out unusual cases and errors early, before any code exists. They also give testers a clear story for checking each requirement. A use-case diagram shows every user type and the use cases of each user, and a full description follows for each use case [@cockburn].
 - **Non-cited paragraph:**
 > Figure 4.2 shows the seventeen use cases of the proposed system and the five actors: Visitor, Driver, Host, Station Operator and Admin. Each use case in the diagram has one description in the following subsections and one sequence diagram in Section 4.3.
 - **Figure 4.2:** naya diagram `docs/chapter4-fixes/diagrams/use-case-diagram.png` use karein. Is mein exactly 17 use cases hain, aur naam wahi hain jo descriptions mein hain.
@@ -495,7 +495,7 @@ Purani 11 descriptions ki jagah yeh 17 daalein. Har description ka naam, use-cas
   1. The driver selects a vehicle on the station screen.
   2. The system reads the connectors of the vehicle.
   3. The system reads the connector of each charger.
-  4. The system compares the values and works out the effective power.
+  4. The system compares the values and works out the real charging speed.
   5. The system marks each charger as fitting or not fitting.
   6. The system warns the driver before booking a charger that does not fit.
 - **Alternative Flow:**
@@ -514,7 +514,7 @@ Purani 11 descriptions ki jagah yeh 17 daalein. Har description ka naam, use-cas
 - **Basic Flow:**
   1. The driver enters the current and target battery levels.
   2. The system reads the battery size of the vehicle.
-  3. The system calculates the required kWh, including charging losses.
+  3. The system calculates the required kWh, plus a small amount for energy lost while charging.
   4. The system reads the price and peak hours of each charger.
   5. The system calculates the time and cost for each charger.
   6. The system shows the comparison and a cheaper start time.
@@ -593,7 +593,7 @@ Purani 11 descriptions ki jagah yeh 17 daalein. Har description ka naam, use-cas
 **UC11: Get Slot Recommendation**
 - **Actors:** Driver
 - **Type:** Primary
-- **Brief Description:** A driver enters a battery level, a time window and priorities such as price, wait and distance. The system uses predicted demand and a weighted score to rank the best free slots nearby.
+- **Brief Description:** A driver enters a battery level, a time window and priorities such as price, wait and distance. The system uses predicted demand and a score based on the driver's priorities to rank the best free slots nearby.
 - **Basic Flow:**
   1. The driver opens Smart slot finder.
   2. The driver enters the battery levels and the time window.
@@ -674,13 +674,13 @@ Purani 11 descriptions ki jagah yeh 17 daalein. Har description ka naam, use-cas
 **UC15: Approve Listing**
 - **Actors:** Admin
 - **Type:** Primary
-- **Brief Description:** An admin checks the identity details of a host and the listings of the host. The admin verifies or rejects the host, and verified listings go live with a badge.
+- **Brief Description:** An admin checks the CNIC and contact details of a host and the listings of the host. The admin verifies or rejects the host, and verified listings go live with a badge.
 - **Basic Flow:**
   1. The admin opens Host verification.
   2. The system shows pending hosts and their listings.
   3. The admin reviews the identity and listing details.
   4. The admin verifies or rejects the host with a reason.
-  5. The system saves the decision and an audit log entry.
+  5. The system saves the decision and a record of the action.
   6. The system notifies the host.
 - **Alternative Flow:**
   1. The admin rejects the host, and the host corrects the details and submits again.
@@ -700,7 +700,7 @@ Purani 11 descriptions ki jagah yeh 17 daalein. Har description ka naam, use-cas
   2. The system saves the dispute as open.
   3. The admin opens the dispute and reviews the booking facts.
   4. The admin chooses a resolution and adds a note.
-  5. The system saves the resolution and an audit log entry.
+  5. The system saves the resolution and a record of the action.
   6. The system notifies the driver and the host.
 - **Alternative Flow:**
   1. The admin asks the driver for more evidence before deciding.
@@ -734,7 +734,7 @@ Purani 11 descriptions ki jagah yeh 17 daalein. Har description ka naam, use-cas
 ### 4.3 Sequence Diagrams, paragraph 1 (cited)
 - **Problem:** "It show", "Developers is be able" ghalat hain, aur "platform" ka zikr hai.
 - **Replace with:**
-> A sequence diagram shows how messages pass between actors and components during a particular scenario. The diagram orders the messages from top to bottom, so readers see which component sends each request and which component answers. Designers use sequence diagrams to decide the required messages and responses before implementation. Developers then follow the diagrams to build each interaction in the correct order, and testers use them to check each step [@omg-uml].
+> A sequence diagram shows how messages pass between users and parts of a system in one situation. The diagram lists the messages from top to bottom, so readers see which part sends each request and which part answers. Designers use sequence diagrams to plan the messages before coding starts. Developers then follow the diagrams to build each step in the right order, and testers use them to check each step [@omg-uml].
 - **Non-cited paragraph:**
 > Each use case of the proposed system has one sequence diagram. Every diagram shows the actor, the React Native UI, the Spring Boot API and the PostgreSQL database.
 
