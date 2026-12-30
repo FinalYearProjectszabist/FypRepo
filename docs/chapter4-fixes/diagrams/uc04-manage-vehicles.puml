@@ -1,0 +1,27 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Driver -> UI: Open My vehicles, tap Add vehicle
+Driver -> UI: Enter make, model, connector, battery
+UI -> API: POST /vehicles
+API -> API: Validate battery and connector
+alt Invalid data
+  API --> UI: 400 field errors
+  UI --> Driver: Highlight wrong fields
+else Valid
+  API -> DB: Save vehicle
+  DB --> API: Saved
+  API --> UI: 201 vehicle with compatible plugs
+  UI --> Driver: Show vehicle card
+end
+@enduml

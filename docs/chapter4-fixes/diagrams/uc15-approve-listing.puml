@@ -1,0 +1,28 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Admin
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Admin -> UI: Open Host verification
+UI -> API: GET /admin/hosts?status=PENDING
+API -> DB: Load pending hosts and listings
+API --> UI: Pending list
+Admin -> UI: Verify or reject with reason
+UI -> API: POST /admin/hosts/{id}/decision
+alt Verify
+  API -> DB: Mark host verified, listings live
+else Reject
+  API -> DB: Save rejection reason
+end
+API -> DB: Save notification and audit log
+API --> UI: 200 decision saved
+UI --> Admin: Update list
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor User
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+User -> UI: Enter email and password
+UI -> API: POST /auth/login
+API -> DB: Find user by email
+DB --> API: User record
+API -> API: Compare password with BCrypt hash
+alt Wrong password
+  API --> UI: 401 invalid credentials
+  UI --> User: Show error
+else Two-step verification on
+  API -> DB: Save 6-digit code
+  API --> UI: Code sent to email
+  User -> UI: Enter code
+  UI -> API: POST /auth/mfa
+  API -> DB: Check code
+  API --> UI: JWT token and role
+else Two-step verification off
+  API --> UI: JWT token and role
+end
+UI --> User: Open home screen for the role
+@enduml

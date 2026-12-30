@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor "Station Operator" as Operator
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Operator -> UI: Open My stations
+UI -> API: GET /owner/stations
+API -> DB: Load operator stations
+API --> UI: Station list with stats
+Operator -> UI: Edit hours, status or chargers
+UI -> API: PUT /owner/stations/{id}
+API -> API: Validate prices and hours
+alt Invalid
+  API --> UI: 400 validation error
+  UI --> Operator: Show error
+else Valid
+  API -> DB: Save station and chargers
+  API --> UI: 200 updated
+  UI --> Operator: Show updated station
+end
+@enduml

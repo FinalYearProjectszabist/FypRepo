@@ -1,0 +1,33 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Driver -> UI: Tap Join virtual queue
+UI -> API: POST /queue
+API -> DB: Check existing entry
+alt Already in a queue
+  API --> UI: 409 already queued
+  UI --> Driver: Show current position
+else Not queued
+  API -> DB: Save queue entry
+  API --> UI: Position and wait time
+  UI --> Driver: Show position card
+end
+loop Every refresh
+  UI -> API: GET /queue/me
+  API -> DB: Read position
+  API --> UI: Updated position
+end
+API -> DB: Charger frees, offer slot to first driver
+API --> UI: Your turn alert
+UI --> Driver: Show offer to book
+@enduml

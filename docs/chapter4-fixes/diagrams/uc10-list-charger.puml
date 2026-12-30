@@ -1,0 +1,30 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Host
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Host -> UI: Open List a charger
+Host -> UI: Enter address, chargers, prices, facilities
+UI -> API: POST /host/listings
+API -> API: Validate price limits and fields
+alt Invalid data
+  API --> UI: 400 field errors
+  UI --> Host: Highlight wrong fields
+else Valid
+  API -> DB: Save station (pending verification)
+  API --> UI: 201 listing saved
+  Host -> UI: Set weekly hours and blocked days
+  UI -> API: PUT /host/listings/{id}/calendar
+  API -> DB: Save hours and blocked days
+  API --> UI: Calendar saved
+  UI --> Host: Show listing as pending review
+end
+@enduml

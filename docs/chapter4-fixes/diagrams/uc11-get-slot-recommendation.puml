@@ -1,0 +1,27 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Driver -> UI: Enter battery, time window, priorities
+UI -> API: POST /optimizer/recommend
+API -> DB: Load demand forecasts for window
+API -> DB: Load free slots and prices nearby
+alt No free slot in window
+  API --> UI: Empty result
+  UI --> Driver: Suggest a wider window
+else Slots found
+  API -> API: Score each slot with weights
+  API -> DB: Save recommendation and options
+  API --> UI: Ranked options with scores
+  UI --> Driver: Show best slots and comparison
+end
+@enduml

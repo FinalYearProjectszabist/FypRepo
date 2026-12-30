@@ -1,0 +1,25 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Driver -> UI: Open group, write post
+UI -> API: POST /forum/posts
+API -> API: Check length and blocked words
+alt Post rejected
+  API --> UI: 400 reason
+  UI --> Driver: Show reason
+else Post accepted
+  API -> DB: Save post
+  API --> UI: 201 post
+  UI --> Driver: Show post in group
+end
+@enduml

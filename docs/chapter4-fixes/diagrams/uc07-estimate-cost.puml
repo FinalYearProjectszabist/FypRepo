@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Driver -> UI: Enter current and target battery
+UI -> API: POST /cost/estimate
+API -> DB: Load vehicle battery size
+API -> DB: Load charger prices and peak hours
+alt Target not above current
+  API --> UI: 400 invalid levels
+  UI --> Driver: Ask for valid values
+else Valid
+  API -> API: kWh needed, time, peak rate
+  API --> UI: Cost per charger, cheaper start time
+  UI --> Driver: Show cost comparison
+end
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor "Station Operator" as Operator
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Operator -> UI: Choose charger, type and time window
+UI -> API: POST /maintenance
+API -> DB: Find bookings in window
+DB --> API: Affected bookings
+alt Bookings affected
+  API --> UI: Warning with count
+  Operator -> UI: Confirm
+  UI -> API: POST /maintenance?confirm=true
+end
+API -> DB: Save schedule, block charger slots
+API -> DB: Save notifications for affected drivers
+API --> UI: 201 scheduled
+UI --> Operator: Show schedule
+@enduml

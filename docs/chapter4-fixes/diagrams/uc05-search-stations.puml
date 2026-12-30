@@ -1,0 +1,34 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Driver -> UI: Open Find chargers
+UI -> API: GET /stations?lat&lng&radius
+API -> DB: Find stations in radius
+DB --> API: Stations with chargers
+API --> UI: Sorted list with live status
+Driver -> UI: Apply filters (connector, price, open now)
+UI -> API: GET /stations?filters
+API -> DB: Query with filters
+DB --> API: Matching stations
+alt No station found
+  API --> UI: Empty list
+  UI --> Driver: Suggest wider radius
+else Stations found
+  API --> UI: Results
+  Driver -> UI: Select a station
+  UI -> API: GET /stations/{id}
+  API -> DB: Load chargers, hours, reviews
+  API --> UI: Station details
+  UI --> Driver: Show details and prices
+end
+@enduml

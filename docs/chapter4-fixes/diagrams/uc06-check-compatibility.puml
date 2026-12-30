@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Driver -> UI: Select vehicle on station page
+UI -> API: GET /compatibility?stationId&vehicleId
+API -> DB: Load vehicle connectors
+API -> DB: Load station chargers
+alt Driver has no vehicle
+  API --> UI: 404 no vehicle
+  UI --> Driver: Ask to add a vehicle
+else Vehicle found
+  API -> API: Compare each charger connector
+  API --> UI: Fit / no fit and effective power
+  UI --> Driver: Mark chargers, warn on mismatch
+end
+@enduml

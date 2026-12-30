@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Visitor
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Visitor -> UI: Open sign-up, choose role
+Visitor -> UI: Enter name, email, mobile, password
+UI -> API: POST /auth/register
+API -> API: Validate input
+alt Input invalid
+  API --> UI: 400 field errors
+  UI --> Visitor: Highlight wrong fields
+else Email already used
+  API -> DB: Find user by email
+  DB --> API: Existing user
+  API --> UI: 409 email exists
+  UI --> Visitor: Show error, offer sign-in
+else Valid
+  API -> DB: Save user (BCrypt hash, inactive)
+  API -> DB: Save 6-digit code (10 min)
+  API --> UI: 201 created, code emailed
+  Visitor -> UI: Enter 6-digit code
+  UI -> API: POST /auth/verify-email
+  API -> DB: Check code, activate account
+  API --> UI: 200 verified
+  UI --> Visitor: Account activated
+end
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Driver -> UI: Choose charger, day and start time
+UI -> API: POST /bookings
+API -> DB: Check slot, hours, maintenance
+DB --> API: Slot status
+alt Slot taken or charger closed
+  API --> UI: 409 slot unavailable
+  UI --> Driver: Show other free slots
+else Slot free
+  API -> API: Check compatibility and price
+  API -> DB: Save booking (CONFIRMED)
+  API -> DB: Save notification
+  API --> UI: 201 booking reference
+  UI --> Driver: Show confirmation
+end
+@enduml

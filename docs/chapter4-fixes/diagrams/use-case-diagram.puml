@@ -1,0 +1,57 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecaseBackgroundColor #F3F7F5
+skinparam usecaseBorderColor #333333
+skinparam nodesep 12
+skinparam ranksep 90
+actor Visitor
+actor Driver
+actor Host
+actor "Station Operator" as Operator
+actor Admin
+rectangle "Intelligent EV Charging Network Platform" {
+  usecase "Register Account" as U1
+  usecase "Log In" as U2
+  usecase "Reset Password" as U3
+  usecase "Manage Vehicles" as U4
+  usecase "Search Stations" as U5
+  usecase "Book Slot" as U8
+  usecase "Check Compatibility" as U6
+  usecase "Estimate Cost" as U7
+  usecase "Join Queue" as U9
+  usecase "Get Slot Recommendation" as U11
+  usecase "Post in Forum" as U14
+  usecase "View Notifications" as U17
+  usecase "List Charger" as U10
+  usecase "Manage Stations" as U12
+  usecase "Schedule Maintenance" as U13
+  usecase "Approve Listing" as U15
+  usecase "Resolve Dispute" as U16
+}
+Visitor -- U1
+Driver -- U2
+Driver -- U4
+Driver -- U5
+Driver -- U8
+Driver -- U9
+Driver -- U11
+Driver -- U14
+Driver -- U17
+Driver -- U16
+Host -- U2
+Host -- U10
+Host -- U17
+Operator -- U2
+Operator -- U12
+Operator -- U13
+Admin -- U2
+Admin -- U15
+Admin -- U16
+U8 ..> U6 : <<include>>
+U8 ..> U7 : <<include>>
+U9 ..> U8 : <<extend>>
+U3 ..> U2 : <<extend>>
+U13 ..> U12 : <<extend>>
+@enduml

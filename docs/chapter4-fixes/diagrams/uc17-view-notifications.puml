@@ -1,0 +1,24 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+
+Driver -> UI: Open Notifications
+UI -> API: GET /notifications
+API -> DB: Load notifications for user
+API --> UI: Notification list
+UI --> Driver: Show list with unread markers
+Driver -> UI: Tap Mark all as read
+UI -> API: POST /notifications/read-all
+API -> DB: Set is_read = true
+API --> UI: 200 ok
+UI --> Driver: Clear unread markers
+@enduml

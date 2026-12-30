@@ -1,0 +1,28 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #333333
+autonumber
+hide footbox
+actor Driver
+actor Admin
+participant "React Native UI" as UI
+participant "Spring Boot API" as API
+database "PostgreSQL" as DB
+Driver -> UI: Raise dispute on a booking
+UI -> API: POST /disputes
+API -> DB: Save dispute (OPEN)
+
+Admin -> UI: Open Disputes
+UI -> API: GET /admin/disputes?status=OPEN
+API -> DB: Load disputes with bookings
+API --> UI: Dispute list
+Admin -> UI: Choose refund or rejection, add note
+UI -> API: POST /admin/disputes/{id}/resolve
+API -> DB: Save resolution and refund amount
+API -> DB: Save notifications and audit log
+API --> UI: 200 resolved
+UI --> Admin: Mark dispute resolved
+@enduml
